@@ -1,0 +1,21 @@
+<% content_for :title, "Home | AIChE Attendance" %>
+<div class="page-heading">
+  <p class="eyebrow">Your chapter, connected</p>
+  <h1>Welcome to AIChE</h1>
+  <p>Find your next event and record your attendance in a few simple steps.</p>
+  <div class="actions">
+    <%= link_to "Browse events", events_path, class: "button" %>
+    <% if officer? %>
+      <%= link_to "Create an event", new_event_path, class: "button button-secondary" %>
+      <%= link_to "Member directory", members_path %>
+    <% end %>
+  </div>
+</div>
+<section aria-labelledby="upcoming-heading">
+  <h2 id="upcoming-heading">Upcoming events</h2>
+  <%= render "events/list", events: @events, empty_message: "There are no upcoming events yet." %>
+</section>
+<section class="card help-card">
+  <h2>Checking in is simple</h2>
+  <p>Open an event and enter the email address in your member record. Ask an officer if your email is not recognized.</p>
+</section>

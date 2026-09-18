@@ -1,0 +1,10 @@
+<% content_for :title, "Events | AIChE Attendance" %>
+<div class="page-heading heading-with-action">
+  <div>
+    <p class="eyebrow">Chapter activities</p>
+    <h1>Events</h1>
+    <p>Explore events, view the details, and check in.</p>
+  </div>
+  <%= link_to "Create an event", new_event_path, class: "button" if officer? %>
+</div>
+<%= render "list", events: @events, empty_message: "No events yet. An officer can create the first one." %>
