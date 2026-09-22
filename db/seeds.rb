@@ -1,5 +1,5 @@
 # Demo records are for local development only. Re-running seeds keeps existing records.
-if Rails.env.development?
+if Rails.env.development? || ENV["SEED_DEMO_DATA"] == "true"
   ActiveRecord::Base.transaction do
     member_data = [
       [ "Alex", "Morgan", "alex.morgan@example.com", "Chemical Engineering", "Junior" ],
