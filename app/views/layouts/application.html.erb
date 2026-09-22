@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
-    <title><%= content_for(:title) || "Aiche 501" %></title>
+    <title><%= content_for(:title) || "AIChE Attendance" %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
@@ -23,6 +23,31 @@
   </head>
 
   <body>
-    <%= yield %>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="site-header">
+      <div class="nav-container">
+        <%= link_to "AIChE Attendance", root_path, class: "brand" %>
+        <nav aria-label="Main navigation">
+          <% if current_role %>
+            <%= link_to "Home", root_path %>
+            <%= link_to "Events", events_path %>
+            <%= link_to "Members", members_path if officer? %>
+            <span class="role-badge">Demo role: <%= current_role.capitalize %></span>
+            <%= link_to "Switch role", role_path %>
+          <% else %>
+            <%= link_to "Choose a role", role_path %>
+          <% end %>
+        </nav>
+      </div>
+    </header>
+    <main id="main-content" class="container">
+      <% flash.each do |type, message| %>
+        <div class="flash <%= type == "alert" ? "flash-alert" : "flash-notice" %>" role="<%= type == "alert" ? "alert" : "status" %>">
+          <%= message %>
+        </div>
+      <% end %>
+      <%= yield %>
+    </main>
+    <footer class="container site-footer">American Institute of Chemical Engineers · Attendance tracker MVP</footer>
   </body>
 </html>

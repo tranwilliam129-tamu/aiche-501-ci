@@ -1,10 +1,69 @@
-/*
- * This is a manifest file that'll be compiled into application.css.
- *
- * With Propshaft, assets are served efficiently without preprocessing steps. You can still include
- * application-wide styles in this file, but keep in mind that CSS precedence will follow the standard
- * cascading order, meaning styles declared later in the document or manifest will override earlier ones,
- * depending on specificity.
- *
- * Consider organizing styles into separate files for maintainability.
- */
+:root {
+  color-scheme: light;
+  --maroon: #500000;
+  --ink: #262323;
+  --muted: #686160;
+  --border: #ded8d4;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--ink); background: #f7f5f2; font: 16px/1.6 system-ui, sans-serif; }
+a { color: var(--maroon); text-underline-offset: 3px; }
+a:hover { text-decoration-thickness: 2px; }
+h1, h2 { line-height: 1.2; }
+h1 { margin: 0 0 1rem; font-size: clamp(2rem, 5vw, 3rem); letter-spacing: -0.035em; }
+h2 { margin-top: 0; font-size: 1.3rem; }
+p { margin: 0 0 1rem; }
+.container, .nav-container { width: min(1120px, calc(100% - 3rem)); margin: 0 auto; }
+.site-header { background: var(--maroon); color: white; }
+.nav-container { display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; padding: 1.3rem 0; }
+.site-header a { color: white; }
+.brand { font-size: 1.15rem; font-weight: 750; text-decoration: none; white-space: nowrap; }
+nav { display: flex; align-items: center; flex-wrap: wrap; gap: 1.2rem; font-size: 0.9rem; }
+.role-badge { border: 1px solid #b89191; border-radius: 2rem; padding: 0.2rem 0.7rem; }
+main.container { min-height: 72vh; padding: 2.5rem 0; }
+.page-heading { margin: 1rem 0 2rem; }
+.page-heading p { max-width: 44rem; }
+.heading-with-action { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; }
+.eyebrow { color: var(--maroon); text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.12em; font-weight: 750; margin-bottom: 0.8rem; }
+.card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 1.25rem; }
+.card { background: white; border: 1px solid var(--border); border-radius: 0.75rem; padding: 1.6rem; }
+.card p:last-child { margin-bottom: 0; }
+.section-space, .help-card { margin-top: 2rem; }
+.help-card { border-left: 4px solid var(--maroon); }
+.muted, .site-footer { color: var(--muted); }
+.button { display: inline-block; border: 1px solid var(--maroon); border-radius: 0.4rem; background: var(--maroon); color: white; font: inherit; font-weight: 600; padding: 0.65rem 1rem; text-decoration: none; cursor: pointer; }
+.button:hover { background: #710e0e; color: white; text-decoration: none; }
+.button-secondary { background: white; color: var(--maroon); }
+.button-danger { background: white; color: #9b2525; border-color: #d3abab; padding: 0.35rem 0.7rem; font-size: 0.85rem; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-top: 1.5rem; }
+.event-form { max-width: 700px; }
+.field { margin-bottom: 1.2rem; }
+label { display: block; font-weight: 600; margin-bottom: 0.35rem; }
+input:not([type="submit"]):not([type="hidden"]), textarea { display: block; width: 100%; border: 1px solid #a9a09a; border-radius: 0.35rem; padding: 0.7rem; font: inherit; color: var(--ink); background: white; }
+textarea { resize: vertical; }
+:focus-visible { outline: 3px solid #bb8620; outline-offset: 3px; }
+.field_with_errors input, .field_with_errors textarea { border-color: #a92323; }
+.flash { padding: 1rem 1.2rem; border-radius: 0.4rem; margin-bottom: 1.5rem; border: 1px solid; }
+.flash-notice { background: #eaf5eb; color: #235331; border-color: #b5d4b9; }
+.flash-alert { background: #fff0ed; color: #872b21; border-color: #e6bab1; }
+.flash p, .flash ul { margin: 0; }
+.empty-state { padding: 2rem; border: 1px dashed var(--border); border-radius: 0.5rem; color: var(--muted); }
+dl { margin: 0 0 1.5rem; }
+dt { font-weight: 650; }
+dd { margin: 0 0 0.8rem; overflow-wrap: anywhere; }
+.table-scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.95rem; }
+th, td { padding: 0.9rem 0.75rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { color: var(--muted); font-weight: 650; }
+td .button_to { margin: 0; }
+.site-footer { border-top: 1px solid var(--border); padding: 1.5rem 0; font-size: 0.8rem; }
+.skip-link { position: absolute; left: 1rem; top: -5rem; background: white; padding: 0.5rem; z-index: 1; }
+.skip-link:focus { top: 0.5rem; }
+
+@media (max-width: 760px) {
+  .nav-container, .heading-with-action { align-items: flex-start; flex-direction: column; }
+  nav { gap: 0.8rem; }
+  .container, .nav-container { width: calc(100% - 2rem); }
+  .card { padding: 1.2rem; }
+}

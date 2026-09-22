@@ -1,0 +1,15 @@
+<% if events.any? %>
+  <div class="card-grid">
+    <% events.each do |event| %>
+      <article class="card">
+        <p class="eyebrow"><%= event.event_type %></p>
+        <h2><%= link_to event.name.presence || "Untitled event", event %></h2>
+        <p><%= event.date ? event.date.strftime("%B %-d, %Y") : "Date to be announced" %></p>
+        <p class="muted"><%= event.location %></p>
+        <%= link_to "View event and check in", event %>
+      </article>
+    <% end %>
+  </div>
+<% else %>
+  <p class="empty-state"><%= empty_message %></p>
+<% end %>

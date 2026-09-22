@@ -1,0 +1,35 @@
+<% content_for :title, "#{@member.full_name} | AIChE Attendance" %>
+<%= link_to "Back to members", members_path %>
+<div class="page-heading">
+  <p class="eyebrow">Member information</p>
+  <h1><%= @member.full_name.presence || "Member ##{@member.id}" %></h1>
+</div>
+<section class="card">
+  <h2>Profile</h2>
+  <dl>
+    <dt>Email</dt><dd><%= @member.email %></dd>
+    <dt>Major</dt><dd><%= @member.major %></dd>
+    <dt>Classification</dt><dd><%= @member.classification %></dd>
+  </dl>
+</section>
+<section class="card section-space">
+  <h2>Attendance</h2>
+  <% if @attendances.any? %>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th scope="col">Event</th><th scope="col">Event date</th><th scope="col">Checked in (UTC)</th></tr></thead>
+        <tbody>
+          <% @attendances.each do |attendance| %>
+            <tr>
+              <td><%= link_to attendance.event.name.presence || "Untitled event", attendance.event %></td>
+              <td><%= attendance.event.date&.strftime("%b %-d, %Y") %></td>
+              <td><%= attendance.created_at.utc.strftime("%b %-d, %Y · %H:%M") %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <p class="muted">This member has not checked in to any events yet.</p>
+  <% end %>
+</section>

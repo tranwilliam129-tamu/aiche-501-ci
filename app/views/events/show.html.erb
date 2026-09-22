@@ -1,0 +1,59 @@
+<% content_for :title, "#{@event.name} | AIChE Attendance" %>
+<%= link_to "Back to events", events_path %>
+<div class="page-heading heading-with-action">
+  <div>
+    <p class="eyebrow"><%= @event.event_type %></p>
+    <h1><%= @event.name.presence || "Untitled event" %></h1>
+  </div>
+  <%= link_to "Edit event", edit_event_path(@event), class: "button button-secondary" if officer? %>
+</div>
+<div class="card-grid">
+  <section class="card">
+    <h2>Event details</h2>
+    <dl>
+      <dt>Date</dt>
+      <dd><%= @event.date ? @event.date.strftime("%B %-d, %Y") : "To be announced" %></dd>
+      <dt>Location</dt>
+      <dd><%= @event.location.presence || "To be announced" %></dd>
+    </dl>
+    <%= simple_format(@event.description.presence || "More details coming soon.") %>
+  </section>
+  <section class="card" aria-labelledby="check-in-heading">
+    <h2 id="check-in-heading">Check in</h2>
+    <p>Enter your member email address to record your attendance.</p>
+    <% if officer? %>
+      <p class="muted">Officers can also enter a member's email to add attendance manually.</p>
+    <% end %>
+    <%= form_with url: event_attendances_path(@event) do |form| %>
+      <div class="field">
+        <%= form.label :email, "Member email" %>
+        <%= form.email_field :email, required: true, autocomplete: "email", placeholder: "you@example.com" %>
+      </div>
+      <%= form.submit "Check in", class: "button" %>
+    <% end %>
+  </section>
+</div>
+<% if officer? %>
+  <section class="card section-space" aria-labelledby="attendance-heading">
+    <h2 id="attendance-heading">Attendance (<%= @attendances.size %>)</h2>
+    <% if @attendances.any? %>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th scope="col">Member</th><th scope="col">Email</th><th scope="col">Checked in (UTC)</th><th scope="col">Action</th></tr></thead>
+          <tbody>
+            <% @attendances.each do |attendance| %>
+              <tr>
+                <td><%= link_to attendance.member.full_name.presence || "Member ##{attendance.member_id}", attendance.member %></td>
+                <td><%= attendance.member.email %></td>
+                <td><%= attendance.created_at.utc.strftime("%b %-d, %Y · %H:%M") %></td>
+                <td><%= button_to "Remove", event_attendance_path(@event, attendance), method: :delete, class: "button button-danger", form: { data: { turbo_confirm: "Remove this attendance record?" } } %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <p class="muted">No one has checked in yet.</p>
+    <% end %>
+  </section>
+<% end %>
