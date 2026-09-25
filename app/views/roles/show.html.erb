@@ -1,0 +1,19 @@
+<% content_for :title, "Choose a role | AIChE Attendance" %>
+<div class="page-heading">
+  <p class="eyebrow">AIChE attendance tracker</p>
+  <h1>Choose your demo role</h1>
+  <p>Explore events and check in, or help manage your chapter.</p>
+  <p class="muted">This demo does not require an account. You can switch roles at any time.</p>
+</div>
+<div class="card-grid">
+  <section class="card">
+    <h2>Member</h2>
+    <p>Browse chapter events and check in using your member email address.</p>
+    <%= button_to "Continue as Member", role_path, params: { role: "member" }, class: "button" %>
+  </section>
+  <section class="card">
+    <h2>Officer</h2>
+    <p>Create and edit events, browse the member directory, and manage attendance.</p>
+    <%= button_to "Continue as Officer", role_path, params: { role: "officer" }, class: "button" %>
+  </section>
+</div>

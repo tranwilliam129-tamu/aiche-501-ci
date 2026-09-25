@@ -1,0 +1,36 @@
+<%= form_with model: event, class: "card event-form" do |form| %>
+  <% if event.errors.any? %>
+    <div class="flash flash-alert" role="alert">
+      <p>Please correct the following:</p>
+      <ul>
+        <% event.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+  <div class="field">
+    <%= form.label :name %>
+    <%= form.text_field :name, required: true %>
+  </div>
+  <div class="field">
+    <%= form.label :date %>
+    <%= form.date_field :date, required: true %>
+  </div>
+  <div class="field">
+    <%= form.label :event_type %>
+    <%= form.text_field :event_type, required: true, placeholder: "Meeting, social, service…" %>
+  </div>
+  <div class="field">
+    <%= form.label :location %>
+    <%= form.text_field :location, required: true %>
+  </div>
+  <div class="field">
+    <%= form.label :description, "Description (optional)" %>
+    <%= form.text_area :description, rows: 5 %>
+  </div>
+  <div class="actions">
+    <%= form.submit class: "button" %>
+    <%= link_to "Cancel", event.persisted? ? event_path(event) : events_path %>
+  </div>
+<% end %>
