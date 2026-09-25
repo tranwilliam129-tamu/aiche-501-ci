@@ -1,0 +1,27 @@
+<% content_for :title, "Members | AIChE Attendance" %>
+<div class="page-heading">
+  <p class="eyebrow">Officer tools</p>
+  <h1>Member directory</h1>
+  <p>Select a member to view their information and attendance.</p>
+</div>
+<div class="card">
+  <% if @members.any? %>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Major</th><th scope="col">Classification</th></tr></thead>
+        <tbody>
+          <% @members.each do |member| %>
+            <tr>
+              <td><%= link_to member.full_name.presence || "Member ##{member.id}", member %></td>
+              <td><%= member.email %></td>
+              <td><%= member.major %></td>
+              <td><%= member.classification %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <p class="muted">No members yet.</p>
+  <% end %>
+</div>

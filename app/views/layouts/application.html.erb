@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title><%= content_for(:title) || "AIChE Attendance" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= yield :head %>
+
+    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
+    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
+
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.png">
+
+    <%# Includes all stylesheet files in app/assets/stylesheets %>
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="site-header">
+      <div class="nav-container">
+        <%= link_to "AIChE Attendance", root_path, class: "brand" %>
+        <nav aria-label="Main navigation">
+          <% if current_role %>
+            <%= link_to "Home", root_path %>
+            <%= link_to "Events", events_path %>
+            <%= link_to "Members", members_path if officer? %>
+            <span class="role-badge">Demo role: <%= current_role.capitalize %></span>
+            <%= link_to "Switch role", role_path %>
+          <% else %>
+            <%= link_to "Choose a role", role_path %>
+          <% end %>
+        </nav>
+      </div>
+    </header>
+    <main id="main-content" class="container">
+      <% flash.each do |type, message| %>
+        <div class="flash <%= type == "alert" ? "flash-alert" : "flash-notice" %>" role="<%= type == "alert" ? "alert" : "status" %>">
+          <%= message %>
+        </div>
+      <% end %>
+      <%= yield %>
+    </main>
+    <footer class="container site-footer">American Institute of Chemical Engineers · Attendance tracker MVP</footer>
+  </body>
+</html>
