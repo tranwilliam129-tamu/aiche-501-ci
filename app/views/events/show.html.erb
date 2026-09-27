@@ -4,6 +4,7 @@
   <div>
     <p class="eyebrow"><%= @event.event_type %></p>
     <h1><%= @event.name.presence || "Untitled event" %></h1>
+    <p><%= render "events/status", event: @event %></p>
   </div>
   <%= link_to "Edit event", edit_event_path(@event), class: "button button-secondary" if officer? %>
 </div>

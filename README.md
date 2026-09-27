@@ -36,6 +36,12 @@ The container must publish port 3000 to use the app from your host browser.
 - Officers can also view the member directory and member attendance, create or
   edit events, see attendee lists, and remove attendance records. To manually
   add attendance, enter the member's email in the event's check-in form.
+- Events display an Open, Rescheduled, Canceled, or Finished status on their
+  cards and details pages. Officers choose the status when creating or editing
+  an event; new and existing events default to Open. To reschedule, edit the
+  date and choose Rescheduled. Statuses are manual, so past events do not
+  automatically become Finished. Check-in is still available for every status,
+  including canceled, finished, and past events.
 - Controller authorization protects officer pages and actions, including direct
   GET, POST, PATCH, and DELETE requests. The reusable checks live in
   `app/controllers/concerns/demo_authorization.rb`.
