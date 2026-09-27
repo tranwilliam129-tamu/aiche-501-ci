@@ -11,6 +11,7 @@ RSpec.describe "Officer event management", type: :request do
     end.to change(Event, :count).by(1)
 
     expect(response).to redirect_to(event_path(Event.order(:created_at).last))
+    expect(Event.order(:created_at).last.status).to eq("open")
     follow_redirect!
     expect(response.body).to include("Event created.", "Service Day", "Aggie Park")
   end
@@ -20,6 +21,66 @@ RSpec.describe "Officer event management", type: :request do
 
     expect(response).to redirect_to(event_path(event))
     expect(event.reload).to have_attributes(name: "Updated Meeting", location: "Room 200")
+  end
+
+  it "creates an event with the chosen status" do
+    post events_path, params: { event: { name: "Service Day", date: "2026-10-02", event_type: "Service", location: "Aggie Park", status: "rescheduled" } }
+
+    created_event = Event.order(:created_at).last
+    expect(response).to redirect_to(event_path(created_event))
+    expect(created_event.status).to eq("rescheduled")
+  end
+
+  %w[rescheduled canceled finished].each do |status|
+    it "marks an event as #{status} and allows reopening it" do
+      patch event_path(event), params: { event: { status: status } }
+
+      expect(response).to redirect_to(event_path(event))
+      expect(event.reload.status).to eq(status)
+      follow_redirect!
+      expect(response.parsed_body.at_css(".status-badge").text).to eq(status.humanize)
+
+      patch event_path(event), params: { event: { status: "open" } }
+
+      expect(response).to redirect_to(event_path(event))
+      expect(event.reload.status).to eq("open")
+    end
+  end
+
+  it "reschedules the date and status together without losing attendance" do
+    attendance = event.attendances.create!(member: member)
+    new_date = Date.current + 7
+
+    patch event_path(event), params: { event: { date: new_date.to_s, status: "rescheduled" } }
+
+    expect(response).to redirect_to(event_path(event))
+    expect(event.reload).to have_attributes(date: new_date, status: "rescheduled")
+    expect(event.attendances).to contain_exactly(attendance)
+  end
+
+  it "shows the status choices and selects the current status on the event forms" do
+    get new_event_path
+    options = response.parsed_body.css('select[name="event[status]"] option')
+    expect(options.map { |option| [ option["value"], option.text ] }).to eq([
+      [ "open", "Open" ], [ "rescheduled", "Rescheduled" ], [ "canceled", "Canceled" ], [ "finished", "Finished" ]
+    ])
+    expect(response.parsed_body.at_css('select[name="event[status]"] option[selected]')["value"]).to eq("open")
+
+    event.update!(status: "canceled")
+    get edit_event_path(event)
+
+    expect(response.parsed_body.at_css('select[name="event[status]"] option[selected]')["value"]).to eq("canceled")
+  end
+
+  [ "unknown", "", nil ].each do |status|
+    it "rejects a status of #{status.inspect} without saving other edits" do
+      expect do
+        patch event_path(event), params: { event: { status: status, name: "Invalid update" } }
+      end.not_to change { event.reload.attributes }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("Status is not included in the list")
+    end
   end
 
   it "shows validation errors without creating an invalid event" do
@@ -38,5 +99,29 @@ RSpec.describe "Officer event management", type: :request do
 
     expect(response).to have_http_status(:unprocessable_content)
     expect(response.body).to include("Please correct the following:")
+  end
+end
+
+RSpec.describe "Event status visibility", type: :request do
+  include_context "sample records"
+
+  %w[member officer].each do |role|
+    context "as a #{role}" do
+      before { post role_path, params: { role: role } }
+
+      %w[open rescheduled canceled finished].each do |status|
+        it "shows #{status} on the home page, events list, and event details" do
+          event.update!(status: status)
+
+          [ root_path, events_path, event_path(event) ].each do |path|
+            get path
+
+            expect(response).to have_http_status(:ok)
+            expect(response.parsed_body.at_css(".status-badge--#{status}").text).to eq(status.humanize)
+            expect(response.parsed_body.css('select[name="event[status]"]')).to be_empty
+          end
+        end
+      end
+    end
   end
 end

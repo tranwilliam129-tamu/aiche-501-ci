@@ -82,6 +82,18 @@ RSpec.describe "Demo role authorization", type: :request do
       expect(response).to redirect_to(root_path)
     end
 
+    %w[open rescheduled canceled finished].each do |status|
+      it "cannot change an event status to #{status} with a direct PATCH" do
+        event.update!(status: status == "open" ? "canceled" : "open")
+
+        expect do
+          patch event_path(event), params: { event: { status: status } }
+        end.not_to change { event.reload.status }
+
+        expect(response).to redirect_to(root_path)
+      end
+    end
+
     it "cannot remove attendance with a direct DELETE" do
       attendance = event.attendances.create!(member: member)
       expect do

@@ -17,6 +17,27 @@ RSpec.describe "Attendance check-in", type: :request do
     expect(response.body).to include("Check-in successful.")
   end
 
+  %w[open rescheduled canceled finished].each do |status|
+    [ 0, -1 ].each do |days_from_today|
+      it "still allows check-in for a #{status} event #{days_from_today.zero? ? 'today' : 'in the past'}" do
+        event.update!(status: status, date: Date.current + days_from_today)
+
+        get event_path(event)
+        expect(response).to have_http_status(:ok)
+        expect(response.parsed_body.at_css("form[action='#{event_attendances_path(event)}'] input[type='submit'][value='Check in']:not([disabled])")).to be_present
+
+        expect do
+          post event_attendances_path(event), params: { email: member.email }
+        end.to change { event.attendances.where(member: member).count }.by(1)
+
+        expect(response).to redirect_to(event_path(event))
+        follow_redirect!
+        expect(response.body).to include("Check-in successful.")
+        expect(event.reload.status).to eq(status)
+      end
+    end
+  end
+
   it "does not create duplicate attendance" do
     event.attendances.create!(member: member)
     expect do

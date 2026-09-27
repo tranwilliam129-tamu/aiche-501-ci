@@ -22,4 +22,20 @@ RSpec.describe Event, type: :model do
     event.description = nil
     expect(event).to be_valid
   end
+
+  it "defaults to open even when the event is in the past" do
+    expect(described_class.new.status).to eq("open")
+    event.update!(date: Date.yesterday)
+
+    expect(event.reload.status).to eq("open")
+  end
+
+  [ "unknown", "", nil ].each do |status|
+    it "rejects an invalid status of #{status.inspect}" do
+      event.status = status
+
+      expect(event).not_to be_valid
+      expect(event.errors[:status]).to include("is not included in the list")
+    end
+  end
 end
