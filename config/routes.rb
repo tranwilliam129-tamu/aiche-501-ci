@@ -11,7 +11,7 @@ Rails.application.routes.draw do
 
   root "home#index"
   resource :role, only: [ :show, :create ]
-  resources :members, only: [ :index, :show ]
+  resources :members, only: [ :index, :show, :new, :create, :destroy ]
   resources :events, only: [ :index, :show, :new, :create, :edit, :update ] do
     resources :attendances, only: [ :create, :destroy ]
   end
