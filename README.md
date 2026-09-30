@@ -36,6 +36,9 @@ The container must publish port 3000 to use the app from your host browser.
 - Officers can also view the member directory and member attendance, create or
   edit events, see attendee lists, and remove attendance records. To manually
   add attendance, enter the member's email in the event's check-in form.
+- In the member directory, officers can use **Add member** to enter a member's
+  name, email, major, and classification. **Delete** asks for confirmation and
+  removes that member along with their attendance records; events are preserved.
 - Events display an Open, Rescheduled, Canceled, or Finished status on their
   cards and details pages. Officers choose the status when creating or editing
   an event; new and existing events default to Open. To reschedule, edit the
@@ -66,7 +69,7 @@ bin/rubocop
 
 RSpec uses a separate `aiche_501_test` database and covers associations,
 validations, database uniqueness, role switching, direct-request authorization,
-event creation/editing, and attendance check-in/removal. CI runs RSpec alongside
+member creation/deletion, event creation/editing, and attendance check-in/removal. CI runs RSpec alongside
 the existing Rails test tasks. The `/up` endpoint provides a server health check.
 
 This MVP intentionally omits real login, member editing, event deletion, QR
