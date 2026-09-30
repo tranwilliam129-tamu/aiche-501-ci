@@ -1,0 +1,41 @@
+<% content_for :title, "Add member | AIChE Attendance" %>
+<div class="page-heading">
+  <p class="eyebrow">Officer tools</p>
+  <h1>Add a member</h1>
+</div>
+<%= form_with model: @member, class: "card member-form" do |form| %>
+  <% if @member.errors.any? %>
+    <div class="flash flash-alert" role="alert">
+      <p>Please correct the following:</p>
+      <ul>
+        <% @member.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+  <div class="field">
+    <%= form.label :first_name %>
+    <%= form.text_field :first_name, required: true, autocomplete: "given-name" %>
+  </div>
+  <div class="field">
+    <%= form.label :last_name %>
+    <%= form.text_field :last_name, required: true, autocomplete: "family-name" %>
+  </div>
+  <div class="field">
+    <%= form.label :email %>
+    <%= form.email_field :email, required: true, autocomplete: "email" %>
+  </div>
+  <div class="field">
+    <%= form.label :major %>
+    <%= form.text_field :major, required: true, placeholder: "Chemical Engineering" %>
+  </div>
+  <div class="field">
+    <%= form.label :classification %>
+    <%= form.text_field :classification, required: true, placeholder: "Junior" %>
+  </div>
+  <div class="actions">
+    <%= form.submit "Add member", class: "button" %>
+    <%= link_to "Cancel", members_path %>
+  </div>
+<% end %>
