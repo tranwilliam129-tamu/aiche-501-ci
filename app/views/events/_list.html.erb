@@ -2,7 +2,7 @@
   <div class="card-grid">
     <% events.each do |event| %>
       <article class="card">
-        <p class="eyebrow"><%= event.event_type %></p>
+        <p class="eyebrow"><%= event.event_type.name %></p>
         <h2><%= link_to event.name.presence || "Untitled event", event %></h2>
         <p><%= render "events/status", event: event %></p>
         <p><%= event.date ? event.date.strftime("%B %-d, %Y") : "Date to be announced" %></p>

@@ -3,6 +3,24 @@ require "rails_helper"
 RSpec.describe Event, type: :model do
   include_context "sample records"
 
+  it "requires an existing event type even when validation is bypassed" do
+    event
+
+    expect do
+      described_class.transaction(requires_new: true) { event.update_column(:event_type_id, nil) }
+    end.to raise_error(ActiveRecord::NotNullViolation)
+    expect do
+      described_class.transaction(requires_new: true) { event.update_column(:event_type_id, -1) }
+    end.to raise_error(ActiveRecord::InvalidForeignKey)
+  end
+
+  it "does not save a new category when the event is invalid" do
+    event.event_type = EventType.from_name("Unused category")
+    event.name = nil
+
+    expect { expect(event.save).to be(false) }.not_to change(EventType, :count)
+  end
+
   it "has many attendances" do
     association = described_class.reflect_on_association(:attendances)
     expect(association.macro).to eq(:has_many)

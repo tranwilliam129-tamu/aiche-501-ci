@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_09_27_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_06_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -24,15 +24,25 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_27_000000) do
     t.index ["member_id"], name: "index_attendances_on_member_id"
   end
 
+  create_table "event_types", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "name", null: false
+    t.datetime "updated_at", null: false
+    t.index "lower((name)::text)", name: "index_event_types_on_lower_name", unique: true
+    t.check_constraint "name::text = btrim(name::text) AND name::text <> ''::text", name: "event_types_name_present_and_trimmed"
+  end
+
   create_table "events", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.date "date"
     t.text "description"
-    t.string "event_type"
+    t.bigint "event_type_id", null: false
     t.string "location"
     t.string "name"
     t.string "status", default: "open", null: false
     t.datetime "updated_at", null: false
+    t.index ["event_type_id"], name: "index_events_on_event_type_id"
     t.check_constraint "status::text = ANY (ARRAY['open'::character varying, 'rescheduled'::character varying, 'canceled'::character varying, 'finished'::character varying]::text[])", name: "events_status_allowed"
   end
 
@@ -43,10 +53,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_27_000000) do
     t.string "first_name"
     t.string "last_name"
     t.string "major"
+    t.bigint "role_id", null: false
     t.datetime "updated_at", null: false
     t.index ["email"], name: "index_members_on_email", unique: true
+    t.index ["role_id"], name: "index_members_on_role_id"
+  end
+
+  create_table "roles", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "name", null: false
+    t.datetime "updated_at", null: false
+    t.index "lower((name)::text)", name: "index_roles_on_lower_name", unique: true
+    t.check_constraint "name::text = btrim(name::text) AND name::text <> ''::text", name: "roles_name_present_and_trimmed"
   end
 
   add_foreign_key "attendances", "events"
   add_foreign_key "attendances", "members"
+  add_foreign_key "events", "event_types"
+  add_foreign_key "members", "roles"
 end

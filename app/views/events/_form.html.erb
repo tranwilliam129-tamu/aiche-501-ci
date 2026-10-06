@@ -23,7 +23,7 @@
   </div>
   <div class="field">
     <%= form.label :event_type %>
-    <%= form.text_field :event_type, required: true, placeholder: "Meeting, social, service…" %>
+    <%= form.text_field :event_type, value: event.event_type&.name, required: true, placeholder: "Meeting, social, service…" %>
   </div>
   <div class="field">
     <%= form.label :location %>

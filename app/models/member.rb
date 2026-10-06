@@ -1,4 +1,6 @@
 class Member < ApplicationRecord
+  belongs_to :role
+
   # A member can attend many events through attendance records.
   has_many :attendances, dependent: :destroy
   has_many :events, through: :attendances

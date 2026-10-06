@@ -75,6 +75,15 @@ RSpec.describe "Demo role authorization", type: :request do
       expect(response).to redirect_to(root_path)
     end
 
+    it "cannot create a category by submitting an unauthorized event" do
+      expect do
+        post events_path, params: { event: { name: "Unauthorized event", date: Date.current,
+          event_type: "Unauthorized category", location: "Campus" } }
+      end.to change(Event, :count).by(0).and change(EventType, :count).by(0)
+
+      expect(response).to redirect_to(root_path)
+    end
+
     it "cannot update an event with a direct PATCH" do
       expect do
         patch event_path(event), params: { event: { name: "Unauthorized edit" } }

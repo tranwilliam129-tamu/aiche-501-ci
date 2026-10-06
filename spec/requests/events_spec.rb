@@ -5,6 +5,80 @@ RSpec.describe "Officer event management", type: :request do
 
   before { post role_path, params: { role: "officer" } }
 
+  it "keeps the text form and shows the linked category on existing pages" do
+    get edit_event_path(event)
+
+    expect(response.parsed_body.at_css('input[name="event[event_type]"]')["value"]).to eq(event.event_type.name)
+    expect(response.parsed_body.css('select[name="event[event_type_id]"]')).to be_empty
+    [ root_path, events_path, event_path(event) ].each do |path|
+      get path
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body.css(".eyebrow").map(&:text)).to include(event.event_type.name)
+    end
+  end
+
+  it "reuses categories regardless of capitalization and surrounding spaces" do
+    type = event.event_type
+
+    expect do
+      post events_path, params: { event: { name: "Another meeting", date: Date.current,
+        event_type: "  #{type.name.upcase}  ", location: "Campus" } }
+    end.to change(Event, :count).by(1).and change(EventType, :count).by(0)
+
+    expect(Event.order(:id).last.event_type).to eq(type)
+  end
+
+  it "changes category without renaming other events' shared type or losing attendance" do
+    attendance = event.attendances.create!(member: member)
+    shared_type = event.event_type
+    other_event.update!(event_type: shared_type)
+
+    patch event_path(event), params: { event: { event_type: "Research Panel" } }
+
+    expect(response).to redirect_to(event_path(event))
+    expect(event.reload.event_type.name).to eq("Research Panel")
+    expect(other_event.reload.event_type).to eq(shared_type)
+    expect(shared_type.reload.name).to eq("Meeting")
+    expect(event.attendances).to contain_exactly(attendance)
+  end
+
+  it "recovers when another request inserts the same category after validation" do
+    existing_type = EventType.create!(name: "Research Panel")
+    pending_type = EventType.new(name: "research panel")
+    # Simulate a request that finished validation before the competing insert.
+    allow(EventType).to receive(:from_name).with("research panel").and_return(pending_type)
+    allow(pending_type).to receive(:valid?).and_return(true)
+
+    expect do
+      post events_path, params: { event: { name: "Panel", date: Date.current,
+        event_type: "research panel", location: "Campus" } }
+    end.to change(Event, :count).by(1).and change(EventType, :count).by(0)
+
+    expect(response).to redirect_to(event_path(Event.order(:id).last))
+    expect(Event.order(:id).last.event_type).to eq(existing_type)
+  end
+
+  it "preserves the typed category on validation errors without creating orphan types" do
+    expect do
+      post events_path, params: { event: { name: "Incomplete", event_type: "Research Panel" } }
+    end.to change(Event, :count).by(0).and change(EventType, :count).by(0)
+
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(response.parsed_body.at_css('input[name="event[event_type]"]')["value"]).to eq("Research Panel")
+  end
+
+  [ " ", nil ].each do |name|
+    it "rejects an invalid typed category of #{name.inspect} without saving edits" do
+      original_attributes = event.attributes
+      expect do
+        patch event_path(event), params: { event: { name: "Invalid update", event_type: name } }
+      end.not_to change(EventType, :count)
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(event.reload.attributes).to eq(original_attributes)
+    end
+  end
+
   it "creates an event" do
     expect do
       post events_path, params: { event: { name: "Service Day", date: "2026-10-02", event_type: "Service", location: "Aggie Park", description: "Help our community." } }

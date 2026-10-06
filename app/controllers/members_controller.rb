@@ -15,7 +15,7 @@ class MembersController < ApplicationController
   end
 
   def create
-    @member = Member.new(member_params)
+    @member = Member.new(member_params.merge(role: Role.find_by!(name: "member")))
 
     if @member.save
       redirect_to members_path, notice: "Member added.", status: :see_other
