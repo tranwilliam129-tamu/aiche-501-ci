@@ -2,7 +2,7 @@
 <%= link_to "Back to events", events_path %>
 <div class="page-heading heading-with-action">
   <div>
-    <p class="eyebrow"><%= @event.event_type %></p>
+    <p class="eyebrow"><%= @event.event_type.name %></p>
     <h1><%= @event.name.presence || "Untitled event" %></h1>
     <p><%= render "events/status", event: @event %></p>
   </div>

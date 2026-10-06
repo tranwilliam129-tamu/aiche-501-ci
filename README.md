@@ -1,7 +1,8 @@
 # AICHE-501
 
 A small Rails attendance tracker for the American Institute of Chemical Engineers.
-The existing Member, Event, and Attendance models connect members to chapter events.
+The Member, Role, Event, EventType, and Attendance models store people, their roles,
+chapter events, shared event categories, and check-ins.
 
 ## Run locally
 
@@ -56,7 +57,8 @@ Development seeds create **8 members, 3 events, and 5 attendance records**.
 Re-running seeds does not duplicate records or overwrite edited event details.
 Try `ava.johnson@example.com` at the Fall Welcome Meeting for a new check-in;
 `alex.morgan@example.com` is already checked in there and demonstrates the
-duplicate message. Seed data is skipped outside development.
+duplicate message. Demo records are skipped outside development unless
+`SEED_DEMO_DATA=true`; reference roles and categories are always seeded.
 
 ## Verify
 
@@ -69,8 +71,48 @@ bin/rubocop
 
 RSpec uses a separate `aiche_501_test` database and covers associations,
 validations, database uniqueness, role switching, direct-request authorization,
-member creation/deletion, event creation/editing, and attendance check-in/removal. CI runs RSpec alongside
+member creation/deletion, event creation/editing, attendance check-in/removal,
+reference-data constraints, seed idempotency, and migration/backfill/rollback behavior.
+Migration specs run in a temporary PostgreSQL schema inside a rolled-back transaction.
+CI runs RSpec alongside
 the existing Rails test tasks. The `/up` endpoint provides a server health check.
+
+## Role and event-type foundation
+
+Each member now references one `Role`, and each event references one `EventType`.
+Both references are required and protected by database foreign keys. Role and
+event-type names are required and unique regardless of capitalization; assigned
+roles and referenced event types cannot be deleted. Attendance still connects
+members and events with a unique `(member_id, event_id)` pair.
+
+The migrations create Student, Member, Officer, and President roles (stored in
+lowercase), assign existing people the Member role, and convert existing event-type
+text to references. Existing event names, dates, statuses, profiles, timestamps,
+and attendance records are preserved. Category names are trimmed, and case variants
+share the spelling from their first event. A blank legacy category stops the
+event-type migration with the affected event IDs so it can be corrected explicitly.
+Rollback restores category text using the shared name, not the original whitespace
+or capitalization; rolling back Roles removes stored role assignments.
+
+Run `bin/rails db:seed` after loading a fresh schema. Seeds populate the four roles
+and Meeting, Professional Development, and Service categories in every environment;
+demo people/events are created only in development or when `SEED_DEMO_DATA=true`.
+Repeated seeds preserve assigned roles and edited events.
+
+This phase keeps the existing interface. Add Member assigns the Member role on the
+server. Event forms still accept text: an existing category is reused regardless
+of case, or a new category is saved along with a valid event. Failed submissions
+do not leave new categories behind. Internally, `Event#event_type` now returns an
+`EventType` record; use `.name` for its label and pass an `EventType` when creating
+events directly from Ruby.
+
+Saved member roles are separate from the current Member/Officer demo session.
+The demo selector and authorization behavior are unchanged. Role-management UI,
+event-type dropdowns, Google sign-in, email imports, and incomplete-profile
+onboarding are deferred to later phases; profile details remain required today.
+
+For a Windows checkout with CRLF binstubs inside the course Linux container, invoke
+them with Ruby, for example `ruby bin/rails db:migrate` and `ruby bin/rubocop`.
 
 This MVP intentionally omits real login, member editing, event deletion, QR
 codes, analytics, financial features, and deployment changes.

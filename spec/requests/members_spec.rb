@@ -36,10 +36,18 @@ RSpec.describe "Member management", type: :request do
       expect(response).to have_http_status(:see_other)
       expect(response).to redirect_to(members_path)
       expect(Member.find_by!(email: "ava.johnson@example.com")).to have_attributes(
-        first_name: "Ava", last_name: "Johnson", major: "Chemical Engineering", classification: "Sophomore"
+        first_name: "Ava", last_name: "Johnson", major: "Chemical Engineering", classification: "Sophomore", role: member_role
       )
       follow_redirect!
       expect(response.body).to include("Member added.", "Ava Johnson", "ava.johnson@example.com")
+    end
+
+    it "does not accept role assignments through the existing add-member form" do
+      president = Role.find_or_create_by!(name: "president")
+      post members_path, params: { member: member_attributes.merge(role_id: president.id) }
+
+      expect(response).to redirect_to(members_path)
+      expect(Member.find_by!(email: "ava.johnson@example.com").role).to eq(member_role)
     end
 
     it "shows validation errors and preserves the submitted fields" do
