@@ -34,6 +34,10 @@
     <%= form.label :classification %>
     <%= form.text_field :classification, required: true, placeholder: "Junior" %>
   </div>
+  <div class="field">
+    <%= form.label :role_id, "Role" %>
+    <%= form.select :role_id, @roles.map { |role| [role.name.humanize, role.id] }, { include_blank: "Select a role" }, { required: true } %>
+  </div>
   <div class="actions">
     <%= form.submit "Add member", class: "button" %>
     <%= link_to "Cancel", members_path %>

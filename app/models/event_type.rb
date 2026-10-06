@@ -5,8 +5,7 @@ class EventType < ApplicationRecord
 
   validates :name, presence: true, uniqueness: { case_sensitive: false }
 
-  # Bridge the existing text form until event-type selection gets its own UI.
-  # Build new types so the event and its type are saved in the same transaction.
+  # Resolve names for seeds and setup, saving a new type only when the caller saves.
   def self.from_name(name)
     normalized_name = name.to_s.strip
     return if normalized_name.empty?

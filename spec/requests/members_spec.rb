@@ -42,12 +42,73 @@ RSpec.describe "Member management", type: :request do
       expect(response.body).to include("Member added.", "Ava Johnson", "ava.johnson@example.com")
     end
 
-    it "does not accept role assignments through the existing add-member form" do
+    it "accepts an existing role when adding a member" do
       president = Role.find_or_create_by!(name: "president")
       post members_path, params: { member: member_attributes.merge(role_id: president.id) }
 
       expect(response).to redirect_to(members_path)
-      expect(Member.find_by!(email: "ava.johnson@example.com").role).to eq(member_role)
+      expect(Member.find_by!(email: "ava.johnson@example.com").role).to eq(president)
+    end
+
+    it "lists all stored roles and defaults new members to Member" do
+      %w[student officer president treasurer].each { |name| Role.find_or_create_by!(name: name) }
+      get new_member_path
+
+      options = response.parsed_body.css('select[name="member[role_id]"] option')
+      expect(options.map(&:text)).to include("Member", "Student", "Officer", "President", "Treasurer")
+      expect(response.parsed_body.at_css('select[name="member[role_id]"] option[selected]')["value"]).to eq(member_role.id.to_s)
+    end
+
+    it "retains a selected role when other profile fields are invalid" do
+      student = Role.find_or_create_by!(name: "student")
+      post members_path, params: { member: member_attributes.merge(role_id: student.id, email: "invalid") }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.parsed_body.at_css('select[name="member[role_id]"] option[selected]')["value"]).to eq(student.id.to_s)
+    end
+
+    [ "", -1, "invalid" ].each do |role_id|
+      it "rejects adding a person with role ID #{role_id.inspect}" do
+        expect do
+          post members_path, params: { member: member_attributes.merge(role_id: role_id) }
+        end.not_to change(Member, :count)
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.body).to include("Role must exist")
+      end
+    end
+
+    it "updates only the role while preserving profile details and attendance" do
+      attendance = member.attendances.create!(event: event)
+      original_profile = member.attributes.except("role_id", "updated_at")
+      president = Role.find_or_create_by!(name: "president")
+
+      patch update_role_member_path(member), params: { member: { role_id: president.id, first_name: "Unwanted edit" } }
+
+      expect(response).to redirect_to(member_path(member))
+      expect(member.reload.role).to eq(president)
+      expect(member.attributes.except("role_id", "updated_at")).to eq(original_profile)
+      expect(member.attendances).to contain_exactly(attendance)
+      follow_redirect!
+      expect(response.body).to include("Role updated.")
+      expect(response.parsed_body.at_css('select[name="member[role_id]"] option[selected]')["value"]).to eq(president.id.to_s)
+      expect(response.parsed_body.at_css("dt:contains('Role') + dd").text).to eq("President")
+      get members_path
+      expect(response.parsed_body.css("td").map(&:text)).to include("President")
+    end
+
+    [ "", nil, -1, "invalid" ].each do |role_id|
+      it "rejects changing a role to #{role_id.inspect} and keeps the profile and attendance visible" do
+        member.attendances.create!(event: event)
+
+        expect do
+          patch update_role_member_path(member), params: { member: { role_id: role_id } }
+        end.not_to change { member.reload.attributes }
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.body).to include("Role must exist", event.name)
+        expect(response.parsed_body.at_css("dt:contains('Role') + dd").text).to eq("Member")
+      end
     end
 
     it "shows validation errors and preserves the submitted fields" do
@@ -119,6 +180,15 @@ RSpec.describe "Member management", type: :request do
         expect do
           post members_path, params: { member: member_attributes }
         end.not_to change(Member, :count)
+
+        expect(response).to redirect_to(role ? root_path : role_path)
+      end
+
+      it "blocks changing a person's role through a direct request" do
+        president = Role.find_or_create_by!(name: "president")
+        expect do
+          patch update_role_member_path(member), params: { member: { role_id: president.id } }
+        end.not_to change { member.reload.attributes }
 
         expect(response).to redirect_to(role ? root_path : role_path)
       end

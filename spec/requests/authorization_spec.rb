@@ -69,17 +69,22 @@ RSpec.describe "Demo role authorization", type: :request do
     end
 
     it "cannot create an event with a direct POST" do
+      type = EventType.from_name("Meeting").tap(&:save!)
       expect do
-        post events_path, params: { event: { name: "Unauthorized event", date: "2026-09-20", event_type: "Meeting", location: "Campus" } }
+        post events_path, params: { event: { name: "Unauthorized event", date: "2026-09-20", event_type_id: type.id, location: "Campus" } }
       end.not_to change(Event, :count)
       expect(response).to redirect_to(root_path)
     end
 
-    it "cannot create a category by submitting an unauthorized event" do
-      expect do
-        post events_path, params: { event: { name: "Unauthorized event", date: Date.current,
-          event_type: "Unauthorized category", location: "Campus" } }
-      end.to change(Event, :count).by(0).and change(EventType, :count).by(0)
+    it "does not expose event-type management links" do
+      get events_path
+
+      expect(response.body).not_to include("Manage event types")
+    end
+
+    it "keeps saved member roles separate from demo session access" do
+      member.update!(role: Role.find_or_create_by!(name: "president"))
+      get member_path(member)
 
       expect(response).to redirect_to(root_path)
     end

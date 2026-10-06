@@ -3,13 +3,20 @@ require "rails_helper"
 RSpec.describe "Officer event management", type: :request do
   include_context "sample records"
 
+  let(:service_type) { EventType.from_name("Service").tap(&:save!) }
+
   before { post role_path, params: { role: "officer" } }
 
-  it "keeps the text form and shows the linked category on existing pages" do
+  it "lists saved categories, selects the current type, and shows it on event pages" do
+    service_type
     get edit_event_path(event)
 
-    expect(response.parsed_body.at_css('input[name="event[event_type]"]')["value"]).to eq(event.event_type.name)
-    expect(response.parsed_body.css('select[name="event[event_type_id]"]')).to be_empty
+    options = response.parsed_body.css('select[name="event[event_type_id]"] option')
+    expect(options.map { |option| [ option["value"], option.text ] }).to include(
+      [ event.event_type_id.to_s, "Meeting" ], [ service_type.id.to_s, "Service" ]
+    )
+    expect(response.parsed_body.at_css('select[name="event[event_type_id]"] option[selected]')["value"]).to eq(event.event_type_id.to_s)
+    expect(response.parsed_body.css('input[name="event[event_type]"]')).to be_empty
     [ root_path, events_path, event_path(event) ].each do |path|
       get path
       expect(response).to have_http_status(:ok)
@@ -17,12 +24,12 @@ RSpec.describe "Officer event management", type: :request do
     end
   end
 
-  it "reuses categories regardless of capitalization and surrounding spaces" do
+  it "uses the chosen category without creating another type" do
     type = event.event_type
 
     expect do
       post events_path, params: { event: { name: "Another meeting", date: Date.current,
-        event_type: "  #{type.name.upcase}  ", location: "Campus" } }
+        event_type_id: type.id, location: "Campus" } }
     end.to change(Event, :count).by(1).and change(EventType, :count).by(0)
 
     expect(Event.order(:id).last.event_type).to eq(type)
@@ -32,8 +39,9 @@ RSpec.describe "Officer event management", type: :request do
     attendance = event.attendances.create!(member: member)
     shared_type = event.event_type
     other_event.update!(event_type: shared_type)
+    new_type = EventType.create!(name: "Research Panel")
 
-    patch event_path(event), params: { event: { event_type: "Research Panel" } }
+    patch event_path(event), params: { event: { event_type_id: new_type.id } }
 
     expect(response).to redirect_to(event_path(event))
     expect(event.reload.event_type.name).to eq("Research Panel")
@@ -42,36 +50,22 @@ RSpec.describe "Officer event management", type: :request do
     expect(event.attendances).to contain_exactly(attendance)
   end
 
-  it "recovers when another request inserts the same category after validation" do
-    existing_type = EventType.create!(name: "Research Panel")
-    pending_type = EventType.new(name: "research panel")
-    # Simulate a request that finished validation before the competing insert.
-    allow(EventType).to receive(:from_name).with("research panel").and_return(pending_type)
-    allow(pending_type).to receive(:valid?).and_return(true)
-
+  it "preserves the selected category and other inputs on validation errors" do
+    service_type
     expect do
-      post events_path, params: { event: { name: "Panel", date: Date.current,
-        event_type: "research panel", location: "Campus" } }
-    end.to change(Event, :count).by(1).and change(EventType, :count).by(0)
-
-    expect(response).to redirect_to(event_path(Event.order(:id).last))
-    expect(Event.order(:id).last.event_type).to eq(existing_type)
-  end
-
-  it "preserves the typed category on validation errors without creating orphan types" do
-    expect do
-      post events_path, params: { event: { name: "Incomplete", event_type: "Research Panel" } }
+      post events_path, params: { event: { name: "Incomplete", event_type_id: service_type.id } }
     end.to change(Event, :count).by(0).and change(EventType, :count).by(0)
 
     expect(response).to have_http_status(:unprocessable_content)
-    expect(response.parsed_body.at_css('input[name="event[event_type]"]')["value"]).to eq("Research Panel")
+    expect(response.parsed_body.at_css('select[name="event[event_type_id]"] option[selected]')["value"]).to eq(service_type.id.to_s)
+    expect(response.parsed_body.at_css('input[name="event[name]"]')["value"]).to eq("Incomplete")
   end
 
-  [ " ", nil ].each do |name|
-    it "rejects an invalid typed category of #{name.inspect} without saving edits" do
+  [ "", nil, -1, "invalid" ].each do |type_id|
+    it "rejects an invalid category ID of #{type_id.inspect} without saving edits" do
       original_attributes = event.attributes
       expect do
-        patch event_path(event), params: { event: { name: "Invalid update", event_type: name } }
+        patch event_path(event), params: { event: { name: "Invalid update", event_type_id: type_id } }
       end.not_to change(EventType, :count)
 
       expect(response).to have_http_status(:unprocessable_content)
@@ -79,9 +73,28 @@ RSpec.describe "Officer event management", type: :request do
     end
   end
 
+  it "does not create categories from the retired text parameter" do
+    expect do
+      post events_path, params: { event: { name: "Panel", date: Date.current,
+        event_type: "Invented category", location: "Campus" } }
+    end.to change(Event, :count).by(0).and change(EventType, :count).by(0)
+
+    expect(response).to have_http_status(:unprocessable_content)
+  end
+
+  it "explains how to add a category when no event types are available" do
+    EventType.delete_all
+    get new_event_path
+
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Add an event type before creating an event.")
+    expect(response.parsed_body.at_css("a[href='#{event_types_path}']")).to be_present
+    expect(response.parsed_body.at_css('input[type="submit"]')["disabled"]).to be_present
+  end
+
   it "creates an event" do
     expect do
-      post events_path, params: { event: { name: "Service Day", date: "2026-10-02", event_type: "Service", location: "Aggie Park", description: "Help our community." } }
+      post events_path, params: { event: { name: "Service Day", date: "2026-10-02", event_type_id: service_type.id, location: "Aggie Park", description: "Help our community." } }
     end.to change(Event, :count).by(1)
 
     expect(response).to redirect_to(event_path(Event.order(:created_at).last))
@@ -98,7 +111,7 @@ RSpec.describe "Officer event management", type: :request do
   end
 
   it "creates an event with the chosen status" do
-    post events_path, params: { event: { name: "Service Day", date: "2026-10-02", event_type: "Service", location: "Aggie Park", status: "rescheduled" } }
+    post events_path, params: { event: { name: "Service Day", date: "2026-10-02", event_type_id: service_type.id, location: "Aggie Park", status: "rescheduled" } }
 
     created_event = Event.order(:created_at).last
     expect(response).to redirect_to(event_path(created_event))

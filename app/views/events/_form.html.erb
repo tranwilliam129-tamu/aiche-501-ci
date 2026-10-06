@@ -22,8 +22,12 @@
     <%= form.select :status, Event::STATUSES.map { |status| [status.humanize, status] } %>
   </div>
   <div class="field">
-    <%= form.label :event_type %>
-    <%= form.text_field :event_type, value: event.event_type&.name, required: true, placeholder: "Meeting, social, service…" %>
+    <%= form.label :event_type_id, "Event type" %>
+    <%= form.collection_select :event_type_id, @event_types, :id, :name, { include_blank: "Select an event type" }, { required: true } %>
+    <% if @event_types.empty? %>
+      <p class="muted">Add an event type before creating an event.</p>
+    <% end %>
+    <%= link_to "Manage event types", event_types_path %>
   </div>
   <div class="field">
     <%= form.label :location %>
@@ -34,7 +38,7 @@
     <%= form.text_area :description, rows: 5 %>
   </div>
   <div class="actions">
-    <%= form.submit class: "button" %>
+    <%= form.submit class: "button", disabled: @event_types.empty? %>
     <%= link_to "Cancel", event.persisted? ? event_path(event) : events_path %>
   </div>
 <% end %>

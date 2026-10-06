@@ -38,7 +38,10 @@ The container must publish port 3000 to use the app from your host browser.
   edit events, see attendee lists, and remove attendance records. To manually
   add attendance, enter the member's email in the event's check-in form.
 - In the member directory, officers can use **Add member** to enter a member's
-  name, email, major, and classification. **Delete** asks for confirmation and
+  name, email, major, classification, and role. New people default to Member;
+  officers can select any saved role. The directory and profile show each person's
+  role, and **Change role** on the profile updates it without editing other details.
+  **Delete** asks for confirmation and
   removes that member along with their attendance records; events are preserved.
 - Events display an Open, Rescheduled, Canceled, or Finished status on their
   cards and details pages. Officers choose the status when creating or editing
@@ -46,6 +49,11 @@ The container must publish port 3000 to use the app from your host browser.
   date and choose Rescheduled. Statuses are manual, so past events do not
   automatically become Finished. Check-in is still available for every status,
   including canceled, finished, and past events.
+- Event creation and editing use a dropdown of saved event types. Officers can
+  use **Manage event types** on the Events page to add categories, edit names and
+  descriptions, or delete unused categories. Renaming a category updates its label
+  on existing events. Referenced categories cannot be deleted, including through
+  direct requests. An empty type list links to management before an event can be created.
 - Controller authorization protects officer pages and actions, including direct
   GET, POST, PATCH, and DELETE requests. The reusable checks live in
   `app/controllers/concerns/demo_authorization.rb`.
@@ -71,7 +79,8 @@ bin/rubocop
 
 RSpec uses a separate `aiche_501_test` database and covers associations,
 validations, database uniqueness, role switching, direct-request authorization,
-member creation/deletion, event creation/editing, attendance check-in/removal,
+member creation/deletion and role assignment, event creation/editing and category
+selection, event-type management, attendance check-in/removal,
 reference-data constraints, seed idempotency, and migration/backfill/rollback behavior.
 Migration specs run in a temporary PostgreSQL schema inside a rolled-back transaction.
 CI runs RSpec alongside
@@ -99,20 +108,23 @@ and Meeting, Professional Development, and Service categories in every environme
 demo people/events are created only in development or when `SEED_DEMO_DATA=true`.
 Repeated seeds preserve assigned roles and edited events.
 
-This phase keeps the existing interface. Add Member assigns the Member role on the
-server. Event forms still accept text: an existing category is reused regardless
-of case, or a new category is saved along with a valid event. Failed submissions
-do not leave new categories behind. Internally, `Event#event_type` now returns an
-`EventType` record; use `.name` for its label and pass an `EventType` when creating
-events directly from Ruby.
+Member forms submit `role_id`, and event forms submit `event_type_id`. Both must
+reference an existing record. The role-update endpoint accepts only `role_id`, so
+it cannot change profile details. Member creation defaults to Member if a role is
+omitted; an explicitly blank or invalid role is rejected. Event forms no longer
+accept the old free-text `event_type` parameter or create categories implicitly.
+Use the officer-only event-type management page to add categories first.
+Internally, `Event#event_type` returns an `EventType` record; use `.name` for its
+label and pass an `EventType` when creating events directly from Ruby.
 
 Saved member roles are separate from the current Member/Officer demo session.
-The demo selector and authorization behavior are unchanged. Role-management UI,
-event-type dropdowns, Google sign-in, email imports, and incomplete-profile
-onboarding are deferred to later phases; profile details remain required today.
+The demo selector and authorization behavior are unchanged: role assignments and
+event-type management require the Officer demo session. Google sign-in, email
+imports, and incomplete-profile onboarding are deferred to later phases; profile
+details remain required today.
 
 For a Windows checkout with CRLF binstubs inside the course Linux container, invoke
 them with Ruby, for example `ruby bin/rails db:migrate` and `ruby bin/rubocop`.
 
-This MVP intentionally omits real login, member editing, event deletion, QR
+This MVP intentionally omits real login, editing member profile details, event deletion, QR
 codes, analytics, financial features, and deployment changes.
