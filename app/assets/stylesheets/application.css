@@ -42,7 +42,9 @@ main.container { min-height: 72vh; padding: 2.5rem 0; }
 .button-secondary { background: white; color: var(--maroon); }
 .button-danger { background: white; color: #9b2525; border-color: #d3abab; padding: 0.35rem 0.7rem; font-size: 0.85rem; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-top: 1.5rem; }
-.event-form, .member-form { max-width: 700px; }
+.event-form, .member-form, .event-type-form, .role-form { max-width: 700px; }
+.heading-with-action .actions { margin-top: 0; }
+.button:disabled { opacity: 0.55; cursor: not-allowed; }
 .field { margin-bottom: 1.2rem; }
 label { display: block; font-weight: 600; margin-bottom: 0.35rem; }
 input:not([type="submit"]):not([type="hidden"]), textarea, select { display: block; width: 100%; border: 1px solid #a9a09a; border-radius: 0.35rem; padding: 0.7rem; font: inherit; color: var(--ink); background: white; }

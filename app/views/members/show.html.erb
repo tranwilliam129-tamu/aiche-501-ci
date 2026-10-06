@@ -8,9 +8,30 @@
   <h2>Profile</h2>
   <dl>
     <dt>Email</dt><dd><%= @member.email %></dd>
+    <dt>Role</dt><dd><%= @saved_role.name.humanize %></dd>
     <dt>Major</dt><dd><%= @member.major %></dd>
     <dt>Classification</dt><dd><%= @member.classification %></dd>
   </dl>
+</section>
+<section class="card section-space role-form" aria-labelledby="member-role-heading">
+  <h2 id="member-role-heading">Change role</h2>
+  <%= form_with model: @member, url: update_role_member_path(@member), method: :patch do |form| %>
+    <% if @member.errors.any? %>
+      <div class="flash flash-alert" role="alert">
+        <p>Please correct the following:</p>
+        <ul>
+          <% @member.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+    <div class="field">
+      <%= form.label :role_id, "Role" %>
+      <%= form.select :role_id, @roles.map { |role| [role.name.humanize, role.id] }, { include_blank: "Select a role" }, { required: true } %>
+    </div>
+    <%= form.submit "Save role", class: "button" %>
+  <% end %>
 </section>
 <section class="card section-space">
   <h2>Attendance</h2>
