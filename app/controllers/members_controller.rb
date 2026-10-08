@@ -27,6 +27,11 @@ class MembersController < ApplicationController
   end
 
   def update_role
+    if @member == current_user
+      redirect_to @member, alert: "You cannot change your own role.", status: :see_other
+      return
+    end
+
     if @member.update(role_id: params.require(:member).permit(:role_id)[:role_id])
       redirect_to @member, notice: "Role updated.", status: :see_other
     else

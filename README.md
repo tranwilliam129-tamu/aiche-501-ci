@@ -24,23 +24,33 @@ bin/rails db:seed
 bin/rails server -b 0.0.0.0
 ```
 
-Open http://localhost:3000 and choose Member or Officer. For the course Docker
+Open http://localhost:3000. Google credentials are optional for local boot: without
+both `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, public pages work and the
+navigation says **Google login is unavailable**. Protected actions still require
+authentication; there is no demo login or role selector. For the course Docker
 environment, run these commands inside the container at `/csce431/AICHE-501`.
 The container must publish port 3000 to use the app from your host browser.
 
-## Try the demo
+## Sign-in and attendance
 
-- The first visit asks for a demo role. The navigation displays it and includes
-  a **Switch role** link. This is session-based demo access, not authentication;
-  anyone can choose Officer.
-- Members can view the home page and events, then check in using their email.
-- Officers can also view the member directory and member attendance, create or
+- Home, event lists, and event details are public. Google sign-in creates a session
+  for a stored `Member` profile. New accounts receive the existing **Student** role,
+  which represents a non-member. No profile-completion step is required.
+- Returning users are identified by their unique Google account ID. First login
+  links an existing email-only profile only when Google is authoritative for its
+  verified email (Gmail or a hosted organization account). Roles, profile details,
+  and attendance are preserved. Conflicting or untrusted links are rejected.
+- Signed-in users check in as themselves; submitted email/member IDs cannot change
+  that identity. **Sign out** clears the app session, not the Google browser session.
+- Officers and Presidents can also view the member directory and attendance, create or
   edit events, see attendee lists, and remove attendance records. To manually
-  add attendance, enter the member's email in the event's check-in form.
+  add attendance, use **Add attendance for another person** on the event page.
 - In the member directory, officers can use **Add member** to enter a member's
-  name, email, major, classification, and role. New people default to Member;
+  email, optional name/major/classification, and role. Officer-created people default to Member;
   officers can select any saved role. The directory and profile show each person's
-  role, and **Change role** on the profile updates it without editing other details.
+  role, and **Change role** on another person's profile updates it without editing
+  other details. Users cannot change their own role. Initial Officer access is
+  assigned through an authorized Rails console, as described in the setup guide.
   **Delete** asks for confirmation and
   removes that member along with their attendance records; events are preserved.
 - Events display an Open, Rescheduled, Canceled, or Finished status on their
@@ -56,14 +66,15 @@ The container must publish port 3000 to use the app from your host browser.
   direct requests. An empty type list links to management before an event can be created.
 - Controller authorization protects officer pages and actions, including direct
   GET, POST, PATCH, and DELETE requests. The reusable checks live in
-  `app/controllers/concerns/demo_authorization.rb`.
+  `app/controllers/concerns/authentication.rb`. Only stored Officer and President
+  roles grant officer access; Student, Member, and unknown roles do not.
 - Emails are trimmed and lowercased. Model validation and a unique database
   index prevent repeated attendance for the same member and event. Check-in
   times use `Attendance#created_at` and are displayed in UTC.
 
 Development seeds create **8 members, 3 events, and 5 attendance records**.
 Re-running seeds does not duplicate records or overwrite edited event details.
-Try `ava.johnson@example.com` at the Fall Welcome Meeting for a new check-in;
+An authenticated officer can use `ava.johnson@example.com` at the Fall Welcome Meeting for a manual check-in;
 `alex.morgan@example.com` is already checked in there and demonstrates the
 duplicate message. Demo records are skipped outside development unless
 `SEED_DEMO_DATA=true`; reference roles and categories are always seeded.
@@ -75,16 +86,28 @@ bin/rails db:migrate
 bin/rails db:seed
 bundle exec rspec
 bin/rubocop
+bin/brakeman --no-pager
+bin/importmap audit
 ```
 
 RSpec uses a separate `aiche_501_test` database and covers associations,
-validations, database uniqueness, role switching, direct-request authorization,
+validations, database uniqueness, Google login/linking/logout, OAuth CSRF/state/PKCE,
+session rotation, direct-request authorization,
 member creation/deletion and role assignment, event creation/editing and category
 selection, event-type management, attendance check-in/removal,
 reference-data constraints, seed idempotency, and migration/backfill/rollback behavior.
 Migration specs run in a temporary PostgreSQL schema inside a rolled-back transaction.
 CI runs RSpec alongside
 the existing Rails test tasks. The `/up` endpoint provides a server health check.
+RSpec uses OmniAuth test identities and WebMock; no real Google credentials or
+Google network requests are needed. Protocol tests stub Google's HTTP endpoints.
+
+## Google OAuth setup on Heroku
+
+See [the setup and testing guide](docs/google_oauth.md) for both `aiche-501-dev`
+and `aiche-501-prod`, callback registration, Config Vars, migrations, safe initial
+Officer assignment, and a manual checklist. Configuration and deployment are
+separate operator steps; this feature does not automatically deploy anything.
 
 ## Role and event-type foundation
 
@@ -117,14 +140,21 @@ Use the officer-only event-type management page to add categories first.
 Internally, `Event#event_type` returns an `EventType` record; use `.name` for its
 label and pass an `EventType` when creating events directly from Ruby.
 
-Saved member roles are separate from the current Member/Officer demo session.
-The demo selector and authorization behavior are unchanged: role assignments and
-event-type management require the Officer demo session. Google sign-in, email
-imports, and incomplete-profile onboarding are deferred to later phases; profile
-details remain required today.
+Google login adds a unique nullable `google_uid` and optional `google_name` to the
+existing member records. Names, majors, and classifications can remain incomplete.
+The migration normalizes stored emails without changing profile IDs or attendance;
+if normalized emails collide, it stops and reports the affected member IDs for
+explicit resolution. It never merges accounts. A database constraint preserves
+normalization alongside the existing unique email index. Rollback removes Google
+identity fields but retains normalized emails, profiles, roles, and attendance.
+
+Email import and profile editing remain future work. Email-only Member profiles
+are supported by the model; a later authorized import can upgrade Student profiles
+without replacing their Google IDs or attendance. Any future matching of untrusted
+third-party email accounts still needs independent ownership verification.
 
 For a Windows checkout with CRLF binstubs inside the course Linux container, invoke
 them with Ruby, for example `ruby bin/rails db:migrate` and `ruby bin/rubocop`.
 
-This MVP intentionally omits real login, editing member profile details, event deletion, QR
+This MVP intentionally omits email import, editing member profile details, event deletion, QR
 codes, analytics, financial features, and deployment changes.

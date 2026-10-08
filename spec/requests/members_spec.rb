@@ -9,7 +9,7 @@ RSpec.describe "Member management", type: :request do
   end
 
   context "as an officer" do
-    before { post role_path, params: { role: "officer" } }
+    before { sign_in_as("officer") }
 
     it "shows the add form and a delete action with an attendance warning" do
       member
@@ -163,17 +163,17 @@ RSpec.describe "Member management", type: :request do
     end
   end
 
-  [ nil, "member" ].each do |role|
-    context(role ? "as a member" : "without a demo role") do
+  [ nil, "student", "member", "treasurer" ].each do |role|
+    context(role ? "as a #{role}" : "without signing in") do
       before do
-        post role_path, params: { role: role } if role
+        sign_in_as(role) if role
         member.attendances.create!(event: event)
       end
 
       it "blocks the add member page" do
         get new_member_path
 
-        expect(response).to redirect_to(role ? root_path : role_path)
+        expect(response).to redirect_to(root_path)
       end
 
       it "blocks creating a member through a direct request" do
@@ -181,7 +181,7 @@ RSpec.describe "Member management", type: :request do
           post members_path, params: { member: member_attributes }
         end.not_to change(Member, :count)
 
-        expect(response).to redirect_to(role ? root_path : role_path)
+        expect(response).to redirect_to(root_path)
       end
 
       it "blocks changing a person's role through a direct request" do
@@ -190,7 +190,7 @@ RSpec.describe "Member management", type: :request do
           patch update_role_member_path(member), params: { member: { role_id: president.id } }
         end.not_to change { member.reload.attributes }
 
-        expect(response).to redirect_to(role ? root_path : role_path)
+        expect(response).to redirect_to(root_path)
       end
 
       it "blocks deleting a member and their attendance through a direct request" do
@@ -198,7 +198,7 @@ RSpec.describe "Member management", type: :request do
           delete member_path(member)
         end.not_to change { [ Member.count, Attendance.count ] }
 
-        expect(response).to redirect_to(role ? root_path : role_path)
+        expect(response).to redirect_to(root_path)
       end
     end
   end

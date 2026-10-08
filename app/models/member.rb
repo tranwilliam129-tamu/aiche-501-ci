@@ -7,10 +7,13 @@ class Member < ApplicationRecord
 
   normalizes :email, with: ->(email) { email.strip.downcase }
 
-  validates :first_name, :last_name, :email, :major, :classification, presence: true
+  # Email-only profiles are valid; profile completion is a later feature.
+  validates :email, presence: true
   validates :email, format: { with: URI::MailTo::EMAIL_REGEXP }, uniqueness: true
+  validates :google_uid, uniqueness: true, allow_nil: true
+  validates :google_uid, format: { with: /\A\S+\z/ }, allow_nil: true
 
   def full_name
-    [ first_name, last_name ].compact.join(" ")
+    [ first_name, last_name ].compact_blank.join(" ").presence || google_name.to_s
   end
 end

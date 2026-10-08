@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_06_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_08_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -43,7 +43,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_06_000001) do
     t.string "status", default: "open", null: false
     t.datetime "updated_at", null: false
     t.index ["event_type_id"], name: "index_events_on_event_type_id"
-    t.check_constraint "status::text = ANY (ARRAY['open'::character varying, 'rescheduled'::character varying, 'canceled'::character varying, 'finished'::character varying]::text[])", name: "events_status_allowed"
+    t.check_constraint "status::text = ANY (ARRAY['open'::character varying::text, 'rescheduled'::character varying::text, 'canceled'::character varying::text, 'finished'::character varying::text])", name: "events_status_allowed"
   end
 
   create_table "members", force: :cascade do |t|
@@ -51,12 +51,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_06_000001) do
     t.datetime "created_at", null: false
     t.string "email"
     t.string "first_name"
+    t.string "google_name"
+    t.string "google_uid"
     t.string "last_name"
     t.string "major"
     t.bigint "role_id", null: false
     t.datetime "updated_at", null: false
     t.index ["email"], name: "index_members_on_email", unique: true
+    t.index ["google_uid"], name: "index_members_on_google_uid", unique: true
     t.index ["role_id"], name: "index_members_on_role_id"
+    t.check_constraint "email::text = lower(btrim(email::text, ' \t\n\r\f'::text || chr(11)))", name: "members_email_normalized"
+    t.check_constraint "google_uid IS NULL OR google_uid::text <> ''::text AND google_uid::text = btrim(google_uid::text)", name: "members_google_uid_present"
   end
 
   create_table "roles", force: :cascade do |t|

@@ -1,6 +1,9 @@
 # This file is copied to spec/ when you run 'rails generate rspec:install'
 require 'spec_helper'
 ENV['RAILS_ENV'] ||= 'test'
+# Test-only values register the middleware without needing real credentials.
+ENV["GOOGLE_CLIENT_ID"] = "test-google-client-id"
+ENV["GOOGLE_CLIENT_SECRET"] = "test-google-client-secret"
 require_relative '../config/environment'
 # Prevent database truncation if the environment is production
 abort("The Rails environment is running in production mode!") if Rails.env.production?
@@ -9,6 +12,9 @@ abort("The Rails environment is running in production mode!") if Rails.env.produ
 # return unless Rails.env.test?
 require 'rspec/rails'
 require_relative "support/sample_records"
+require_relative "support/authentication_helpers"
+require "webmock/rspec"
+WebMock.disable_net_connect!(allow_localhost: true)
 # Add additional requires below this line. Rails is not loaded until this point!
 
 # Requires supporting ruby files with custom matchers and macros, etc, in

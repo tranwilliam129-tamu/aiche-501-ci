@@ -4,7 +4,7 @@ RSpec.describe "Event type management", type: :request do
   include_context "sample records"
 
   context "as an officer" do
-    before { post role_path, params: { role: "officer" } }
+    before { sign_in_as("officer") }
 
     it "lists types with usage counts and disables deleting referenced types" do
       type = event.event_type
@@ -123,15 +123,15 @@ RSpec.describe "Event type management", type: :request do
     end
   end
 
-  [ nil, "member" ].each do |role|
-    context(role ? "as a member" : "without a demo role") do
-      before { post role_path, params: { role: role } if role }
+  [ nil, "student", "member", "treasurer" ].each do |role|
+    context(role ? "as a #{role}" : "without signing in") do
+      before { sign_in_as(role) if role }
 
       it "blocks every event-type management page" do
         type = event.event_type
         [ event_types_path, new_event_type_path, edit_event_type_path(type) ].each do |path|
           get path
-          expect(response).to redirect_to(role ? root_path : role_path)
+          expect(response).to redirect_to(root_path)
         end
       end
 
@@ -140,11 +140,11 @@ RSpec.describe "Event type management", type: :request do
         original_attributes = type.attributes
         expect do
           post event_types_path, params: { event_type: { name: "Unauthorized type" } }
-          expect(response).to redirect_to(role ? root_path : role_path)
+          expect(response).to redirect_to(root_path)
           patch event_type_path(type), params: { event_type: { name: "Unauthorized edit" } }
-          expect(response).to redirect_to(role ? root_path : role_path)
+          expect(response).to redirect_to(root_path)
           delete event_type_path(type)
-          expect(response).to redirect_to(role ? root_path : role_path)
+          expect(response).to redirect_to(root_path)
         end.not_to change(EventType, :count)
         expect(type.reload.attributes).to eq(original_attributes)
       end
