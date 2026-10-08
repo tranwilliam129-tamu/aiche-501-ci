@@ -13,6 +13,7 @@
     <dt>Classification</dt><dd><%= @member.classification %></dd>
   </dl>
 </section>
+<% unless @member == current_user %>
 <section class="card section-space role-form" aria-labelledby="member-role-heading">
   <h2 id="member-role-heading">Change role</h2>
   <%= form_with model: @member, url: update_role_member_path(@member), method: :patch do |form| %>
@@ -33,6 +34,7 @@
     <%= form.submit "Save role", class: "button" %>
   <% end %>
 </section>
+<% end %>
 <section class="card section-space">
   <h2>Attendance</h2>
   <% if @attendances.any? %>

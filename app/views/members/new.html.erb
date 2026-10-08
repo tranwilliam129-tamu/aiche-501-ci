@@ -16,11 +16,11 @@
   <% end %>
   <div class="field">
     <%= form.label :first_name %>
-    <%= form.text_field :first_name, required: true, autocomplete: "given-name" %>
+    <%= form.text_field :first_name, autocomplete: "given-name" %>
   </div>
   <div class="field">
     <%= form.label :last_name %>
-    <%= form.text_field :last_name, required: true, autocomplete: "family-name" %>
+    <%= form.text_field :last_name, autocomplete: "family-name" %>
   </div>
   <div class="field">
     <%= form.label :email %>
@@ -28,11 +28,11 @@
   </div>
   <div class="field">
     <%= form.label :major %>
-    <%= form.text_field :major, required: true, placeholder: "Chemical Engineering" %>
+    <%= form.text_field :major, placeholder: "Chemical Engineering" %>
   </div>
   <div class="field">
     <%= form.label :classification %>
-    <%= form.text_field :classification, required: true, placeholder: "Junior" %>
+    <%= form.text_field :classification, placeholder: "Junior" %>
   </div>
   <div class="field">
     <%= form.label :role_id, "Role" %>

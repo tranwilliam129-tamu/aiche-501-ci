@@ -5,7 +5,7 @@ RSpec.describe "Officer event management", type: :request do
 
   let(:service_type) { EventType.from_name("Service").tap(&:save!) }
 
-  before { post role_path, params: { role: "officer" } }
+  before { sign_in_as("officer") }
 
   it "lists saved categories, selects the current type, and shows it on event pages" do
     service_type
@@ -194,7 +194,7 @@ RSpec.describe "Event status visibility", type: :request do
 
   %w[member officer].each do |role|
     context "as a #{role}" do
-      before { post role_path, params: { role: role } }
+      before { sign_in_as(role) }
 
       %w[open rescheduled canceled finished].each do |status|
         it "shows #{status} on the home page, events list, and event details" do
