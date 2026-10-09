@@ -1,0 +1,31 @@
+<% content_for :title, "Edit profile | AIChE Attendance" %>
+<% profile_url = @member == current_user ? profile_path : member_path(@member) %>
+<%= link_to "Back to profile", profile_url %>
+<div class="page-heading">
+  <p class="eyebrow"><%= @member == current_user ? "My profile" : "Member information" %></p>
+  <h1>Edit profile</h1>
+  <p><%= @member.full_name.presence || @member.email %></p>
+  <p>Name, major, and classification are optional. You can complete them whenever you are ready.</p>
+</div>
+<%= form_with model: @member, url: profile_url, method: :patch, class: "card member-form" do |form| %>
+  <% if @member.errors.any? %>
+    <div class="flash flash-alert" role="alert">
+      <p>Please correct the following:</p>
+      <ul>
+        <% @member.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+  <dl>
+    <dt>Email</dt><dd><%= @member.email %></dd>
+    <dt>Role</dt><dd><%= @member.role.name.humanize %></dd>
+  </dl>
+  <p class="muted">Email and role cannot be changed in this form.</p>
+  <%= render "profile_fields", form: form %>
+  <div class="actions">
+    <%= form.submit "Save profile", class: "button" %>
+    <%= link_to "Cancel", profile_url %>
+  </div>
+<% end %>

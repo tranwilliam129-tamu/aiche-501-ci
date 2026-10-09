@@ -167,7 +167,10 @@ recorded before testing (usually `student` for a new test account).
 - A future authorized import can create email-only **Member** profiles or upgrade
   existing **Student** profiles without replacing their IDs/Google links/attendance.
   For third-party email matches, it must account for the ownership limitation above.
-  Import and profile editing are deliberately not implemented here.
+  Import remains future work. Signed-in users can edit their own name, major,
+  and classification through **My profile**; Officers and Presidents can edit
+  those details on other profiles. These forms cannot change email, Google identity,
+  or roles, and profile completion remains optional.
 
 ## Manual checklist
 

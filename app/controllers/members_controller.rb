@@ -1,7 +1,9 @@
 class MembersController < ApplicationController
-  before_action :require_officer
-  before_action :set_member, only: [ :show, :update_role, :destroy ]
-  before_action :set_roles, only: [ :new, :create, :show, :update_role ]
+  before_action :require_login
+  before_action :require_officer, only: [ :index, :new, :create, :update_role, :destroy ]
+  before_action :set_member, only: [ :show, :edit, :update, :update_role, :destroy ]
+  before_action :require_profile_access, only: [ :show, :edit, :update ]
+  before_action :set_roles, only: [ :new, :create, :show, :update_role ], if: :officer?
 
   def index
     @members = Member.includes(:role).order(:last_name, :first_name)
@@ -23,6 +25,18 @@ class MembersController < ApplicationController
       redirect_to members_path, notice: "Member added.", status: :see_other
     else
       render :new, status: :unprocessable_content
+    end
+  end
+
+  def edit
+  end
+
+  def update
+    if @member.update(profile_params)
+      redirect_to @member == current_user ? profile_path : member_path(@member),
+        notice: "Profile updated.", status: :see_other
+    else
+      render :edit, status: :unprocessable_content
     end
   end
 
@@ -48,8 +62,16 @@ class MembersController < ApplicationController
   private
 
   def set_member
-    @member = Member.find(params[:id])
+    # /profile always refers to the signed-in user, regardless of submitted IDs.
+    member_id = request.path_parameters[:id]
+    @member = member_id ? Member.find(member_id) : current_user
     @saved_role = @member.role
+  end
+
+  def require_profile_access
+    unless @member == current_user || officer?
+      redirect_to root_path, alert: "You are not authorized to access that page.", status: :see_other
+    end
   end
 
   def set_roles
@@ -62,5 +84,10 @@ class MembersController < ApplicationController
 
   def member_params
     params.require(:member).permit(:first_name, :last_name, :email, :major, :classification, :role_id)
+  end
+
+  def profile_params
+    # Account identity and role changes are not part of profile editing.
+    params.require(:member).permit(:first_name, :last_name, :major, :classification)
   end
 end
