@@ -58,6 +58,11 @@ The container must publish port 3000 to use the app from your host browser.
   assigned through an authorized Rails console, as described in the setup guide.
   **Delete** asks for confirmation and
   removes that member along with their attendance records; events are preserved.
+- Officers and Presidents can use **Search members by name** in the directory.
+  Search matches partial names without regard to capitalization and accepts
+  multiple name parts in any order. Select a result to open its profile, or use
+  **Clear search** to restore the full directory. Searches without matches show
+  a helpful message. Profiles with no first/last name can match their Google name.
 - Events display an Open, Rescheduled, Canceled, or Finished status on their
   cards and details pages. Officers choose the status when creating or editing
   an event; new and existing events default to Open. To reschedule, edit the
