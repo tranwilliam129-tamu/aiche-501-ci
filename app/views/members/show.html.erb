@@ -1,19 +1,26 @@
-<% content_for :title, "#{@member.full_name} | AIChE Attendance" %>
-<%= link_to "Back to members", members_path %>
-<div class="page-heading">
-  <p class="eyebrow">Member information</p>
-  <h1><%= @member.full_name.presence || "Member ##{@member.id}" %></h1>
+<% content_for :title, "#{@member.full_name.presence || @member.email} | AIChE Attendance" %>
+<% if officer? %>
+  <%= link_to "Back to members", members_path %>
+<% else %>
+  <%= link_to "Back to events", events_path %>
+<% end %>
+<div class="page-heading heading-with-action">
+  <div>
+    <p class="eyebrow"><%= @member == current_user ? "My profile" : "Member information" %></p>
+    <h1><%= @member.full_name.presence || @member.email %></h1>
+  </div>
+  <%= link_to "Edit profile", @member == current_user ? edit_profile_path : edit_member_path(@member), class: "button" %>
 </div>
 <section class="card">
   <h2>Profile</h2>
   <dl>
     <dt>Email</dt><dd><%= @member.email %></dd>
     <dt>Role</dt><dd><%= @saved_role.name.humanize %></dd>
-    <dt>Major</dt><dd><%= @member.major %></dd>
-    <dt>Classification</dt><dd><%= @member.classification %></dd>
+    <dt>Major</dt><dd><%= @member.major.presence || "Not provided" %></dd>
+    <dt>Classification</dt><dd><%= @member.classification.presence || "Not provided" %></dd>
   </dl>
 </section>
-<% unless @member == current_user %>
+<% if officer? && @member != current_user %>
 <section class="card section-space role-form" aria-labelledby="member-role-heading">
   <h2 id="member-role-heading">Change role</h2>
   <%= form_with model: @member, url: update_role_member_path(@member), method: :patch do |form| %>

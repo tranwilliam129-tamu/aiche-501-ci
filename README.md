@@ -42,6 +42,11 @@ The container must publish port 3000 to use the app from your host browser.
   and attendance are preserved. Conflicting or untrusted links are rejected.
 - Signed-in users check in as themselves; submitted email/member IDs cannot change
   that identity. **Sign out** clears the app session, not the Google browser session.
+- **My profile** lets every signed-in user (including Students) view their own
+  information and attendance, then edit their name, major, and classification.
+  All four fields remain optional. Officers and Presidents can also use **Edit
+  profile** on other people's member pages. Email and Google identity are not
+  editable in this form; role changes remain a separate officer action.
 - Officers and Presidents can also view the member directory and attendance, create or
   edit events, see attendee lists, and remove attendance records. To manually
   add attendance, use **Add attendance for another person** on the event page.
@@ -92,7 +97,7 @@ bin/importmap audit
 
 RSpec uses a separate `aiche_501_test` database and covers associations,
 validations, database uniqueness, Google login/linking/logout, OAuth CSRF/state/PKCE,
-session rotation, direct-request authorization,
+session rotation, profile viewing/editing and ownership checks, direct-request authorization,
 member creation/deletion and role assignment, event creation/editing and category
 selection, event-type management, attendance check-in/removal,
 reference-data constraints, seed idempotency, and migration/backfill/rollback behavior.
@@ -148,7 +153,7 @@ explicit resolution. It never merges accounts. A database constraint preserves
 normalization alongside the existing unique email index. Rollback removes Google
 identity fields but retains normalized emails, profiles, roles, and attendance.
 
-Email import and profile editing remain future work. Email-only Member profiles
+Email import remains future work. Email-only Member profiles
 are supported by the model; a later authorized import can upgrade Student profiles
 without replacing their Google IDs or attendance. Any future matching of untrusted
 third-party email accounts still needs independent ownership verification.
@@ -156,5 +161,5 @@ third-party email accounts still needs independent ownership verification.
 For a Windows checkout with CRLF binstubs inside the course Linux container, invoke
 them with Ruby, for example `ruby bin/rails db:migrate` and `ruby bin/rubocop`.
 
-This MVP intentionally omits email import, editing member profile details, event deletion, QR
+This MVP intentionally omits email import, email/account-identity changes, event deletion, QR
 codes, analytics, financial features, and deployment changes.

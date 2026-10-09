@@ -7,7 +7,7 @@ class Member < ApplicationRecord
 
   normalizes :email, with: ->(email) { email.strip.downcase }
 
-  # Email-only profiles are valid; profile completion is a later feature.
+  # Email-only profiles are valid; completing the other fields is optional.
   validates :email, presence: true
   validates :email, format: { with: URI::MailTo::EMAIL_REGEXP }, uniqueness: true
   validates :google_uid, uniqueness: true, allow_nil: true

@@ -14,7 +14,8 @@ Rails.application.routes.draw do
   get "/auth/google_oauth2/callback", to: "sessions#create", as: :google_callback
   get "/auth/failure", to: "sessions#failure", as: :authentication_failure
   delete "/sign_out", to: "sessions#destroy", as: :sign_out
-  resources :members, only: [ :index, :show, :new, :create, :destroy ] do
+  resource :profile, controller: "members", only: [ :show, :edit, :update ]
+  resources :members, only: [ :index, :show, :new, :create, :edit, :update, :destroy ] do
     patch :update_role, on: :member
   end
   resources :event_types, except: :show
