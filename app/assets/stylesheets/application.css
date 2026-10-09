@@ -44,6 +44,9 @@ main.container { min-height: 72vh; padding: 2.5rem 0; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-top: 1.5rem; }
 .event-form, .member-form, .event-type-form, .role-form { max-width: 700px; }
 .heading-with-action .actions { margin-top: 0; }
+.member-search { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1rem; margin-bottom: 1.5rem; }
+.member-search .field { flex: 1 1 18rem; min-width: 0; margin-bottom: 0; }
+.member-search .actions { margin-top: 0; }
 .button:disabled { opacity: 0.55; cursor: not-allowed; }
 .field { margin-bottom: 1.2rem; }
 label { display: block; font-weight: 600; margin-bottom: 0.35rem; }

@@ -6,7 +6,8 @@ class MembersController < ApplicationController
   before_action :set_roles, only: [ :new, :create, :show, :update_role ], if: :officer?
 
   def index
-    @members = Member.includes(:role).order(:last_name, :first_name)
+    @query = params.permit(:q)[:q].to_s.squish
+    @members = Member.search_by_name(@query).includes(:role).order(:last_name, :first_name)
   end
 
   def show
