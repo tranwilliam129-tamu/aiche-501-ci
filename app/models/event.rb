@@ -8,6 +8,8 @@ class Event < ApplicationRecord
   has_many :attendances
   has_many :members, through: :attendances
 
+  scope :in_year, ->(year) { where(date: Date.new(year, 1, 1)..Date.new(year, 12, 31)) }
+
   validates :name, :date, :event_type, :location, presence: true
   validates :status, inclusion: { in: STATUSES }
 end

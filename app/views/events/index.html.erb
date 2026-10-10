@@ -7,6 +7,7 @@
   </div>
   <% if officer? %>
     <div class="actions">
+      <%= link_to "Yearly summary", summary_events_path, class: "button button-secondary" %>
       <%= link_to "Manage event types", event_types_path, class: "button button-secondary" %>
       <%= link_to "Create an event", new_event_path, class: "button" %>
     </div>

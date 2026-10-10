@@ -47,6 +47,10 @@ main.container { min-height: 72vh; padding: 2.5rem 0; }
 .member-search { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1rem; margin-bottom: 1.5rem; }
 .member-search .field { flex: 1 1 18rem; min-width: 0; margin-bottom: 0; }
 .member-search .actions { margin-top: 0; }
+.year-filter { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1rem; margin-bottom: 1.5rem; }
+.year-filter .field { flex: 0 1 12rem; margin-bottom: 0; }
+.year-filter .actions { margin-top: 0; }
+.summary-total { color: var(--maroon); font-size: 3rem; font-weight: 750; line-height: 1.2; }
 .button:disabled { opacity: 0.55; cursor: not-allowed; }
 .field { margin-bottom: 1.2rem; }
 label { display: block; font-weight: 600; margin-bottom: 0.35rem; }
