@@ -1,10 +1,25 @@
 class EventsController < ApplicationController
-  before_action :require_officer, only: [ :new, :create, :edit, :update ]
+  before_action :require_officer, only: [ :summary, :new, :create, :edit, :update ]
   before_action :set_event, only: [ :show, :edit, :update ]
   before_action :set_event_types, only: [ :new, :create, :edit, :update ]
 
   def index
     @events = Event.includes(:event_type).order(date: :desc, name: :asc)
+  end
+
+  def summary
+    year = params[:year]
+    year = year.strip if year.is_a?(String)
+    year = Date.current.year.to_s if year.nil? || year == ""
+
+    unless year.is_a?(String) && year.match?(/\A[0-9]{1,4}\z/) && year.to_i.between?(1, 9999)
+      redirect_to summary_events_path, alert: "Choose a year between 1 and 9999.", status: :see_other
+      return
+    end
+
+    @year = year.to_i
+    @events = Event.in_year(@year).includes(:event_type).order(date: :desc, name: :asc)
+    @total_events = @events.load.size
   end
 
   def show

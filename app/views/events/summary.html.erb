@@ -1,0 +1,31 @@
+<% content_for :title, "#{@year} Yearly Summary | AIChE Attendance" %>
+<p><%= link_to "Back to events", events_path %></p>
+<div class="page-heading">
+  <p class="eyebrow">Chapter activity</p>
+  <h1>Yearly summary</h1>
+  <p>View recorded events from January 1 through December 31 of the selected year.</p>
+</div>
+
+<%= form_with url: summary_events_path, method: :get, class: "year-filter" do |form| %>
+  <div class="field">
+    <%= form.label :year, "Year" %>
+    <%= form.number_field :year, value: @year, min: 1, max: 9999, step: 1, required: true %>
+  </div>
+  <div class="actions">
+    <%= form.submit "View summary", class: "button" %>
+    <% if @year != Date.current.year %>
+      <%= link_to "Current year", summary_events_path %>
+    <% end %>
+  </div>
+<% end %>
+
+<section class="card" aria-labelledby="total-events-heading">
+  <h2 id="total-events-heading">Total events in <%= @year %></h2>
+  <p id="total-events" class="summary-total"><%= number_with_delimiter(@total_events) %></p>
+  <p class="muted">Counts each event once using its event date. Includes all statuses, including canceled and upcoming events.</p>
+</section>
+
+<section class="section-space" aria-labelledby="year-events-heading">
+  <h2 id="year-events-heading">Events in <%= @year %></h2>
+  <%= render "list", events: @events, empty_message: "No events recorded for #{@year}. Choose another year or create an event from the Events page." %>
+</section>

@@ -74,6 +74,14 @@ The container must publish port 3000 to use the app from your host browser.
   descriptions, or delete unused categories. Renaming a category updates its label
   on existing events. Referenced categories cannot be deleted, including through
   direct requests. An empty type list links to management before an event can be created.
+- Officers and Presidents can open **Yearly summary** from Home or Events
+  (`/events/summary`). It defaults to the current calendar year; enter another
+  year and select **View summary** to see its total and the events counted.
+  Each record is counted once by its event date, from January 1 through December 31,
+  regardless of when it was created or how many people attended. All statuses
+  are included, including canceled and upcoming events; this is a count of
+  recorded events, not just events marked Finished. Years without events show 0.
+  Rescheduling an event into another year moves it to that year's summary.
 - Controller authorization protects officer pages and actions, including direct
   GET, POST, PATCH, and DELETE requests. The reusable checks live in
   `app/controllers/concerns/authentication.rb`. Only stored Officer and President
@@ -104,7 +112,7 @@ RSpec uses a separate `aiche_501_test` database and covers associations,
 validations, database uniqueness, Google login/linking/logout, OAuth CSRF/state/PKCE,
 session rotation, profile viewing/editing and ownership checks, direct-request authorization,
 member creation/deletion and role assignment, event creation/editing and category
-selection, event-type management, attendance check-in/removal,
+selection, yearly event totals and year boundaries, event-type management, attendance check-in/removal,
 reference-data constraints, seed idempotency, and migration/backfill/rollback behavior.
 Migration specs run in a temporary PostgreSQL schema inside a rolled-back transaction.
 CI runs RSpec alongside
@@ -167,4 +175,4 @@ For a Windows checkout with CRLF binstubs inside the course Linux container, inv
 them with Ruby, for example `ruby bin/rails db:migrate` and `ruby bin/rubocop`.
 
 This MVP intentionally omits email import, email/account-identity changes, event deletion, QR
-codes, analytics, financial features, and deployment changes.
+codes, advanced analytics, financial features, and deployment changes.
