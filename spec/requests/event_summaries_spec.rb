@@ -150,13 +150,13 @@ RSpec.describe "Yearly event summaries", type: :request do
   end
 
   %w[officer president].each do |role|
-    it "lets a #{role} open the summary from Home and Events" do
+    it "lets a #{role} open the summary from Events without a link on Home" do
       sign_in_as(role)
 
-      [ root_path, events_path ].each do |path|
-        get path
-        expect(response.parsed_body.at_css("a[href='#{summary_events_path}']").text).to eq("Yearly summary")
-      end
+      get root_path
+      expect(response.parsed_body.css("a[href='#{summary_events_path}']")).to be_empty
+      get events_path
+      expect(response.parsed_body.at_css("a[href='#{summary_events_path}']").text).to eq("Yearly summary")
       get summary_events_path
       expect(response).to have_http_status(:ok)
     end

@@ -10,6 +10,7 @@ Rails.application.routes.draw do
   # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
 
   root "home#index"
+  get "help", to: "help#show", as: :help
   post "/auth/google_oauth2", to: "sessions#unavailable", as: :google_sign_in
   get "/auth/google_oauth2/callback", to: "sessions#create", as: :google_callback
   get "/auth/failure", to: "sessions#failure", as: :authentication_failure
