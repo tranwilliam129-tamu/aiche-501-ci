@@ -1,0 +1,72 @@
+<% content_for :title, "How to Use | AIChE Attendance" %>
+<div class="help-guide">
+  <div class="page-heading">
+    <p class="eyebrow">Website guide</p>
+    <h1>How to use AIChE Attendance</h1>
+    <% if officer? %>
+      <p>As an Officer or President, you can use the basics below and manage chapter events, members, and attendance.</p>
+    <% else %>
+      <p>Students and Members can browse events, check in, and manage their own profile.</p>
+      <% unless current_user %>
+        <p>Sign in to see the guide for your account.</p>
+        <% unless google_login_enabled? %>
+          <p>Google login is currently unavailable. You can still browse events; check back later to sign in.</p>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <section aria-labelledby="basics-heading">
+    <h2 id="basics-heading">The basics</h2>
+    <div class="card-grid">
+      <article class="card">
+        <h3>Check in to an event</h3>
+        <ol>
+          <li>Choose <strong>Sign in with Google</strong> in the navigation. Use the same Google account each time.</li>
+          <li>Open <%= link_to "Events", events_path %> and select an event to see its date, location, and status.</li>
+          <li>Select <strong>Check in</strong> on the event page and look for the confirmation message.</li>
+        </ol>
+        <p>Check-in records attendance for your signed-in account. An already-checked-in message means your attendance is already recorded for that event.</p>
+      </article>
+      <article class="card">
+        <h3>Your profile and account</h3>
+        <p>Open <%= current_user ? link_to("My profile", profile_path) : tag.strong("My profile") %> to see your information and attendance history.</p>
+        <p>Choose <strong>Edit profile</strong> to update your name, major, or classification. These fields are optional. Email and role are not editable in this form.</p>
+        <p>New accounts start as Students. Ask an officer if your membership role or attendance needs correcting.</p>
+        <p>Choose <strong>Sign out</strong> when you are done, especially on a shared computer.</p>
+      </article>
+    </div>
+  </section>
+
+  <% if officer? %>
+    <section class="section-space" aria-labelledby="officer-guide-heading">
+      <h2 id="officer-guide-heading">Officer and President tools</h2>
+      <div class="card-grid">
+        <article class="card">
+          <h3>Manage events</h3>
+          <p>On <%= link_to "Events", events_path %>, choose <strong>Create an event</strong>. Enter the name, date, location, and event type, then save.</p>
+          <p>Open an existing event and choose <strong>Edit event</strong> to update its details or status. To reschedule, change the date and choose <strong>Rescheduled</strong>. Past events are not automatically marked Finished.</p>
+          <p>Use <%= link_to "Manage event types", event_types_path %> to add or rename categories. Only unused categories can be deleted.</p>
+        </article>
+        <article class="card">
+          <h3>Find and manage members</h3>
+          <p>Open <%= link_to "Members", members_path %> and search by first or last name. Select a result to open the correct profile, or choose <strong>Clear search</strong> to show everyone.</p>
+          <p>Choose <strong>Add member</strong> to create a profile, or <strong>Edit profile</strong> on a person's page to update their information.</p>
+          <p>Use <strong>Change role</strong> on another person's profile to update their access. You cannot change your own role.</p>
+          <p><strong>Delete</strong> in the directory removes that member and their attendance records after confirmation.</p>
+        </article>
+        <article class="card">
+          <h3>Manage attendance</h3>
+          <p>Open an event to see its attendance list and check-in times.</p>
+          <p>Under <strong>Add attendance for another person</strong>, enter the email of an existing profile and select <strong>Add attendance</strong>. Your own <strong>Check in</strong> button always records your attendance.</p>
+          <p>Use <strong>Remove</strong> beside an attendance record to correct a mistaken check-in. You will be asked to confirm.</p>
+        </article>
+        <article class="card">
+          <h3>View yearly totals</h3>
+          <p>Open <%= link_to "Events", events_path %> and choose <strong>Yearly summary</strong>. Enter a year and select <strong>View summary</strong>.</p>
+          <p>The total counts each event dated January 1 through December 31 of that year, including canceled and upcoming events. The events counted are listed below the total.</p>
+        </article>
+      </div>
+    </section>
+  <% end %>
+</div>
