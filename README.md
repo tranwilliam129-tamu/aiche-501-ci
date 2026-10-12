@@ -33,6 +33,11 @@ The container must publish port 3000 to use the app from your host browser.
 
 ## Sign-in and attendance
 
+- The **How to use** button in the navigation opens `/help`, a short usage guide.
+  Everyone can read the basics for browsing events, checking in, and editing their
+  own profile. Signed-in Officers and Presidents also see instructions for managing
+  events, members, roles, attendance, and yearly totals. The guide uses the stored
+  role automatically; there is no role selector.
 - Home, event lists, and event details are public. Google sign-in creates a session
   for a stored `Member` profile. New accounts receive the existing **Student** role,
   which represents a non-member. No profile-completion step is required.
@@ -74,7 +79,7 @@ The container must publish port 3000 to use the app from your host browser.
   descriptions, or delete unused categories. Renaming a category updates its label
   on existing events. Referenced categories cannot be deleted, including through
   direct requests. An empty type list links to management before an event can be created.
-- Officers and Presidents can open **Yearly summary** from Home or Events
+- Officers and Presidents can open **Yearly summary** from the Events page
   (`/events/summary`). It defaults to the current calendar year; enter another
   year and select **View summary** to see its total and the events counted.
   Each record is counted once by its event date, from January 1 through December 31,

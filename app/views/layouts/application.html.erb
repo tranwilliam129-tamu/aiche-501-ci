@@ -30,6 +30,7 @@
         <nav aria-label="Main navigation">
           <%= link_to "Home", root_path %>
           <%= link_to "Events", events_path %>
+          <%= link_to "How to use", help_path, class: "button button-help" %>
           <% if current_user %>
             <%= link_to "My profile", profile_path %>
             <%= link_to "Members", members_path if officer? %>
