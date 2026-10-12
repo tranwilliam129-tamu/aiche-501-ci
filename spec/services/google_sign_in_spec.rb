@@ -6,12 +6,12 @@ RSpec.describe GoogleSignIn do
   before { Role.find_or_create_by!(name: "student") }
 
   [ nil, "", " " ].each do |uid|
-    it "rejects a missing or blank identity #{uid.inspect}" do
+    it "[A5T-15][Rainy day] rejects a missing or blank identity #{uid.inspect}" do
       expect { described_class.call(google_auth(uid: uid)) }.to raise_error(GoogleSignIn::Error)
     end
   end
 
-  it "rejects a different provider or inconsistent subject" do
+  it "[A5T-15][Rainy day] rejects a different provider or inconsistent subject" do
     auth = google_auth
     auth.provider = "other"
     expect { described_class.call(auth) }.to raise_error(GoogleSignIn::Error)
@@ -20,7 +20,7 @@ RSpec.describe GoogleSignIn do
     expect { described_class.call(auth) }.to raise_error(GoogleSignIn::Error)
   end
 
-  it "does not trust an email or hosted domain provided outside Google's userinfo" do
+  it "[A5T-15][Rainy day] does not trust an email or hosted domain provided outside Google's userinfo" do
     member
     auth = google_auth(email: member.email)
     auth.info.hd = "example.com"
@@ -30,14 +30,14 @@ RSpec.describe GoogleSignIn do
     expect(member.reload.google_uid).to be_nil
   end
 
-  it "does not overwrite any existing fields when linking" do
+  it "[A5T-15][Sunny day] does not overwrite any existing fields when linking" do
     member.update!(email: "legacy@gmail.com")
     original = member.attributes.except("google_uid", "google_name", "updated_at")
     described_class.call(google_auth(email: member.email))
     expect(member.reload.attributes.except("google_uid", "google_name", "updated_at")).to eq(original)
   end
 
-  it "re-reads the stable UID after losing a uniqueness race" do
+  it "[A5T-15][Rainy day] re-reads the stable UID after losing a uniqueness race" do
     member.update!(google_uid: "google-123")
     # Simulate a concurrent first login winning after our initial lookup.
     allow(Member).to receive(:find_by).and_call_original
@@ -46,7 +46,7 @@ RSpec.describe GoogleSignIn do
     expect(member.reload.role).to eq(member_role)
   end
 
-  it "fails gracefully if persistence remains invalid, without a partially linked record" do
+  it "[A5T-15][Rainy day] fails gracefully if persistence remains invalid, without a partially linked record" do
     auth = google_auth(first_name: "n" * 300)
     # Model validation failure exercises rollback and the bounded retry.
     allow_any_instance_of(Member).to receive(:save!).and_raise(ActiveRecord::RecordInvalid.new(Member.new))
