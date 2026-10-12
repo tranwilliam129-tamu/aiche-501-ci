@@ -108,6 +108,13 @@ bin/brakeman --no-pager
 bin/importmap audit
 ```
 
+`bundle exec rspec` prints every example's description, grouped by feature, plus
+failures and the final totals. It runs the entire suite, including tests outside
+Sprint 2. Relevant existing tests have `[A5T-15][Sunny day]` or
+`[A5T-15][Rainy day]` labels (using their own story ID).
+See the [Sprint 2 test coverage map](docs/sprint_2_test_coverage.md) for the
+specific examples, optional filtering commands, and missing coverage.
+
 RSpec uses a separate `aiche_501_test` database and covers associations,
 validations, database uniqueness, Google login/linking/logout, OAuth CSRF/state/PKCE,
 session rotation, profile viewing/editing and ownership checks, direct-request authorization,

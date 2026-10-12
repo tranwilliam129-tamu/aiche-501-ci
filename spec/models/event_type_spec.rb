@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe EventType, type: :model do
   include_context "sample records"
 
-  it "trims names, preserves their display spelling, and rejects duplicates" do
+  it "[A5T-17][Rainy day] trims names, preserves their display spelling, and rejects duplicates" do
     type = described_class.create!(name: " Research Panel ")
 
     expect(type.name).to eq("Research Panel")
@@ -11,7 +11,7 @@ RSpec.describe EventType, type: :model do
     expect(described_class.new(name: "\t ")).not_to be_valid
   end
 
-  it "resolves typed names without creating duplicates or writing during lookup" do
+  it "[A5T-17][Sunny day] resolves typed names without creating duplicates or writing during lookup" do
     type = event.event_type
 
     expect(described_class.from_name("  #{type.name.upcase}  ")).to eq(type)
@@ -21,7 +21,7 @@ RSpec.describe EventType, type: :model do
     expect(described_class.from_name(nil)).to be_nil
   end
 
-  it "enforces case-insensitive uniqueness even without model validation" do
+  it "[A5T-17][Rainy day] enforces case-insensitive uniqueness even without model validation" do
     type = described_class.create!(name: "Research Panel")
     other_type = described_class.create!(name: "Other Panel")
 
@@ -30,7 +30,7 @@ RSpec.describe EventType, type: :model do
     end.to raise_error(ActiveRecord::RecordNotUnique)
   end
 
-  it "rejects blank names at the database level" do
+  it "[A5T-17][Rainy day] rejects blank names at the database level" do
     type = event.event_type
 
     expect do
@@ -38,7 +38,7 @@ RSpec.describe EventType, type: :model do
     end.to raise_error(ActiveRecord::StatementInvalid)
   end
 
-  it "protects referenced types in the model and the database" do
+  it "[A5T-17][Rainy day] protects referenced types in the model and the database" do
     type = event.event_type
 
     expect(type.events).to include(event)
@@ -49,7 +49,7 @@ RSpec.describe EventType, type: :model do
     end.to raise_error(ActiveRecord::InvalidForeignKey)
   end
 
-  it "allows deleting an unused type" do
+  it "[A5T-17][Sunny day] allows deleting an unused type" do
     type = described_class.create!(name: "Research Panel")
 
     expect { type.destroy! }.to change(described_class, :count).by(-1)

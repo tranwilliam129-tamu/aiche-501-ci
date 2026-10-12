@@ -16,7 +16,7 @@ RSpec.describe "Yearly event summaries", type: :request do
   context "as an officer" do
     before { sign_in_as("officer") }
 
-    it "defaults to the current calendar year and provides a GET year filter" do
+    it "[A5T-8][Sunny day] defaults to the current calendar year and provides a GET year filter" do
       event
       other_event.update!(date: Date.new(2025, 7, 15))
 
@@ -31,7 +31,7 @@ RSpec.describe "Yearly event summaries", type: :request do
       expect(form.at_css('input[name="year"]')["value"]).to eq("2026")
     end
 
-    it "includes both year boundaries and excludes adjacent years and undated legacy events" do
+    it "[A5T-8][Sunny day] includes both year boundaries and excludes adjacent years and undated legacy events" do
       first = record_event("First day", Date.new(2024, 1, 1), created_at: Time.zone.local(2023, 12, 1))
       last = record_event("Last day", Date.new(2024, 12, 31))
       leap_day = record_event("Leap day", Date.new(2024, 2, 29))
@@ -55,7 +55,7 @@ RSpec.describe "Yearly event summaries", type: :request do
       expect(response.parsed_body.at_css("h1").text).to eq("Last day")
     end
 
-    it "counts every status, including future events and events without attendance" do
+    it "[A5T-8][Sunny day] counts every status, including future events and events without attendance" do
       Event::STATUSES.each_with_index do |status, index|
         record_event("#{status.humanize} event", Date.new(2026, 12, index + 1), status: status)
       end
@@ -67,7 +67,7 @@ RSpec.describe "Yearly event summaries", type: :request do
       expect(response.body).to include("Includes all statuses, including canceled and upcoming events.")
     end
 
-    it "counts event records once regardless of attendance or duplicate names" do
+    it "[A5T-8][Sunny day] counts event records once regardless of attendance or duplicate names" do
       event.attendances.create!(member: member)
       event.attendances.create!(member: other_member)
       other_event.update!(name: event.name, date: event.date)
@@ -80,7 +80,7 @@ RSpec.describe "Yearly event summaries", type: :request do
       )
     end
 
-    it "shows zero and a useful message for a year without events" do
+    it "[A5T-8][Rainy day] shows zero and a useful message for a year without events" do
       event
 
       get summary_events_path, params: { year: 2020 }
@@ -93,7 +93,7 @@ RSpec.describe "Yearly event summaries", type: :request do
       expect(response.parsed_body.at_css("a[href='#{summary_events_path}']").text).to eq("Current year")
     end
 
-    it "works when there are no event records at all" do
+    it "[A5T-8][Rainy day] works when there are no event records at all" do
       get summary_events_path
 
       expect(response).to have_http_status(:ok)
@@ -101,7 +101,7 @@ RSpec.describe "Yearly event summaries", type: :request do
       expect(response.body).to include("No events recorded for 2026.")
     end
 
-    it "reflects newly recorded events and date changes without losing attendance" do
+    it "[A5T-8][Sunny day] reflects newly recorded events and date changes without losing attendance" do
       get summary_events_path, params: { year: 2026 }
       expect(response.parsed_body.at_css("#total-events").text).to eq("0")
 
@@ -120,7 +120,7 @@ RSpec.describe "Yearly event summaries", type: :request do
     end
 
     [ "", "   " ].each do |year|
-      it "defaults a blank year of #{year.inspect} to the current year" do
+      it "[A5T-8][Sunny day] defaults a blank year of #{year.inspect} to the current year" do
         get summary_events_path, params: { year: year }
 
         expect(response).to have_http_status(:ok)
@@ -128,7 +128,7 @@ RSpec.describe "Yearly event summaries", type: :request do
       end
     end
 
-    it "ignores surrounding whitespace in a year" do
+    it "[A5T-8][Sunny day] ignores surrounding whitespace in a year" do
       get summary_events_path, params: { year: " 2024 " }
 
       expect(response).to have_http_status(:ok)
@@ -136,7 +136,7 @@ RSpec.describe "Yearly event summaries", type: :request do
     end
 
     [ "0", "-1", "10000", "2026extra", "2026.5", [ "2026" ], { value: "2026" } ].each do |year|
-      it "recovers gracefully from an invalid year of #{year.inspect}" do
+      it "[A5T-8][Rainy day] recovers gracefully from an invalid year of #{year.inspect}" do
         get summary_events_path, params: { year: year }
 
         expect(response).to have_http_status(:see_other)
@@ -150,7 +150,7 @@ RSpec.describe "Yearly event summaries", type: :request do
   end
 
   %w[officer president].each do |role|
-    it "lets a #{role} open the summary from Home and Events" do
+    it "[A5T-8][Sunny day] lets a #{role} open the summary from Home and Events" do
       sign_in_as(role)
 
       [ root_path, events_path ].each do |path|
@@ -163,7 +163,7 @@ RSpec.describe "Yearly event summaries", type: :request do
   end
 
   [ nil, "student", "member", "treasurer" ].each do |role|
-    it "denies direct summary access to #{role || 'anonymous visitors'} and hides the links" do
+    it "[A5T-8][Rainy day] denies direct summary access to #{role || 'anonymous visitors'} and hides the links" do
       sign_in_as(role) if role
 
       get summary_events_path, params: { year: 2026, role: "officer" }
@@ -180,7 +180,7 @@ RSpec.describe "Yearly event summaries", type: :request do
     end
   end
 
-  it "revokes summary access when an officer's stored role changes" do
+  it "[A5T-8][Rainy day] revokes summary access when an officer's stored role changes" do
     officer = sign_in_as("officer")
     get summary_events_path
     expect(response).to have_http_status(:ok)

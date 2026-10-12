@@ -17,7 +17,7 @@ RSpec.describe "OAuth request and session protection", type: :request do
     URI.decode_www_form(URI(response.location).query.to_s).to_h
   end
 
-  it "rejects GET and missing/invalid CSRF tokens on the authorization request" do
+  it "[A5T-15][Rainy day] rejects GET and missing/invalid CSRF tokens on the authorization request" do
     get google_sign_in_path
     expect(response).to have_http_status(:not_found)
     [ nil, "invalid" ].each do |token|
@@ -29,7 +29,7 @@ RSpec.describe "OAuth request and session protection", type: :request do
   end
 
   %w[aiche-501-dev.herokuapp.com aiche-501-prod.herokuapp.com].each do |hostname|
-    it "uses the current HTTPS host for the #{hostname} callback and prevents option overrides" do
+    it "[A5T-15][Sunny day] uses the current HTTPS host for the #{hostname} callback and prevents option overrides" do
       host! hostname
       https!
       query = start_oauth(scope: "https://www.googleapis.com/auth/drive", state: "chosen-by-user",
@@ -47,7 +47,7 @@ RSpec.describe "OAuth request and session protection", type: :request do
     end
   end
 
-  it "rejects missing or mismatched OAuth state before any Google token exchange" do
+  it "[A5T-15][Rainy day] rejects missing or mismatched OAuth state before any Google token exchange" do
     [ nil, "incorrect" ].each do |state|
       start_oauth
       get google_callback_path, params: { code: "unused-code", state: state }
@@ -57,7 +57,7 @@ RSpec.describe "OAuth request and session protection", type: :request do
     end
   end
 
-  it "exchanges a mocked code with PKCE, rotates the session, and never stores Google tokens" do
+  it "[A5T-15][Sunny day] exchanges a mocked code with PKCE, rotates the session, and never stores Google tokens" do
     Role.find_or_create_by!(name: "student")
     query = start_oauth
     get root_path
@@ -88,7 +88,7 @@ RSpec.describe "OAuth request and session protection", type: :request do
     expect(token_request).to have_been_requested.once
   end
 
-  it "requires a Rails CSRF token to sign out" do
+  it "[A5T-15][Rainy day] requires a Rails CSRF token to sign out" do
     # Mock only the provider, leaving Rails CSRF protections enabled.
     OmniAuth.config.test_mode = true
     Role.find_or_create_by!(name: "student")
