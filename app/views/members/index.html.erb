@@ -7,16 +7,27 @@
   </div>
   <%= link_to "Add member", new_member_path, class: "button" %>
 </div>
+<%= form_with url: members_path, method: :get, class: "member-search", html: { role: "search" } do |form| %>
+  <div class="field">
+    <%= form.label :q, "Search members by name" %>
+    <%= form.search_field :q, value: @query, placeholder: "First or last name", autocomplete: "off" %>
+  </div>
+  <div class="actions">
+    <%= form.submit "Search", class: "button" %>
+    <%= link_to "Clear search", members_path if @query.present? %>
+  </div>
+<% end %>
 <div class="card">
   <% if @members.any? %>
     <div class="table-scroll">
       <table>
-        <thead><tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Major</th><th scope="col">Classification</th><th scope="col">Action</th></tr></thead>
+        <thead><tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Role</th><th scope="col">Major</th><th scope="col">Classification</th><th scope="col">Action</th></tr></thead>
         <tbody>
           <% @members.each do |member| %>
             <tr>
               <td><%= link_to member.full_name.presence || "Member ##{member.id}", member %></td>
               <td><%= member.email %></td>
+              <td><%= member.role.name.humanize %></td>
               <td><%= member.major %></td>
               <td><%= member.classification %></td>
               <td><%= button_to "Delete", member_path(member), method: :delete, class: "button button-danger", aria: { label: "Delete #{member.full_name}" }, form: { data: { turbo_confirm: "Delete #{member.full_name} and all of their attendance records? This cannot be undone." } } %></td>
@@ -25,6 +36,8 @@
         </tbody>
       </table>
     </div>
+  <% elsif @query.present? %>
+    <p class="muted">No members found matching "<%= @query %>". Try another name or clear the search.</p>
   <% else %>
     <p class="muted">No members yet.</p>
   <% end %>

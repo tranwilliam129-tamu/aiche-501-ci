@@ -2,7 +2,7 @@
 <%= link_to "Back to events", events_path %>
 <div class="page-heading heading-with-action">
   <div>
-    <p class="eyebrow"><%= @event.event_type %></p>
+    <p class="eyebrow"><%= @event.event_type.name %></p>
     <h1><%= @event.name.presence || "Untitled event" %></h1>
     <p><%= render "events/status", event: @event %></p>
   </div>
@@ -21,16 +21,23 @@
   </section>
   <section class="card" aria-labelledby="check-in-heading">
     <h2 id="check-in-heading">Check in</h2>
-    <p>Enter your member email address to record your attendance.</p>
-    <% if officer? %>
-      <p class="muted">Officers can also enter a member's email to add attendance manually.</p>
+    <% if current_user %>
+      <p>Record attendance for your signed-in account.</p>
+      <%= form_with url: event_attendances_path(@event) do |form| %>
+        <%= form.submit "Check in", class: "button" %>
+      <% end %>
+    <% else %>
+      <p>Sign in with Google to check in.</p>
     <% end %>
-    <%= form_with url: event_attendances_path(@event) do |form| %>
-      <div class="field">
-        <%= form.label :email, "Member email" %>
-        <%= form.email_field :email, required: true, autocomplete: "email", placeholder: "you@example.com" %>
-      </div>
-      <%= form.submit "Check in", class: "button" %>
+    <% if officer? %>
+      <h3>Add attendance for another person</h3>
+      <%= form_with url: event_manual_attendances_path(@event) do |form| %>
+        <div class="field">
+          <%= form.label :email, "Member email" %>
+          <%= form.email_field :email, required: true, autocomplete: "email" %>
+        </div>
+        <%= form.submit "Add attendance", class: "button" %>
+      <% end %>
     <% end %>
   </section>
 </div>

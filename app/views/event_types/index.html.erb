@@ -1,0 +1,32 @@
+<% content_for :title, "Event types | AIChE Attendance" %>
+<%= link_to "Back to events", events_path %>
+<div class="page-heading heading-with-action">
+  <div>
+    <p class="eyebrow">Officer tools</p>
+    <h1>Event types</h1>
+    <p>Manage the categories available when creating or editing an event. Only unused types can be deleted.</p>
+  </div>
+  <%= link_to "Add event type", new_event_type_path, class: "button" %>
+</div>
+<div class="card">
+  <% if @event_types.any? %>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th scope="col">Name</th><th scope="col">Description</th><th scope="col">Events</th><th scope="col">Action</th></tr></thead>
+        <tbody>
+          <% @event_types.each do |event_type| %>
+            <% event_count = @event_counts.fetch(event_type.id, 0) %>
+            <tr>
+              <td><%= link_to event_type.name, edit_event_type_path(event_type) %></td>
+              <td><%= event_type.description.presence || "No description" %></td>
+              <td><%= event_count %></td>
+              <td><%= button_to "Delete", event_type_path(event_type), method: :delete, class: "button button-danger", disabled: event_count.positive?, aria: { label: "Delete #{event_type.name}" }, form: { data: { turbo_confirm: "Delete the #{event_type.name} event type?" } } %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <p class="muted">No event types yet. Add one to start creating events.</p>
+  <% end %>
+</div>

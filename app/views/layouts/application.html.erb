@@ -28,14 +28,19 @@
       <div class="nav-container">
         <%= link_to "AIChE Attendance", root_path, class: "brand" %>
         <nav aria-label="Main navigation">
-          <% if current_role %>
-            <%= link_to "Home", root_path %>
-            <%= link_to "Events", events_path %>
+          <%= link_to "Home", root_path %>
+          <%= link_to "Events", events_path %>
+          <%= link_to "How to use", help_path, class: "button button-help" %>
+          <% if current_user %>
+            <%= link_to "My profile", profile_path %>
             <%= link_to "Members", members_path if officer? %>
-            <span class="role-badge">Demo role: <%= current_role.capitalize %></span>
-            <%= link_to "Switch role", role_path %>
+            <span>Signed in as <%= current_user.full_name.presence || current_user.email %></span>
+            <span class="role-badge"><%= current_role.humanize %></span>
+            <%= button_to "Sign out", sign_out_path, method: :delete, class: "button" %>
+          <% elsif google_login_enabled? %>
+            <%= button_to "Sign in with Google", google_sign_in_path, class: "button", data: { turbo: false } %>
           <% else %>
-            <%= link_to "Choose a role", role_path %>
+            <span>Google login is unavailable.</span>
           <% end %>
         </nav>
       </div>

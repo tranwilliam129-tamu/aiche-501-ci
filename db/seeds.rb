@@ -1,3 +1,7 @@
+# Reference records are required in every environment, including after db:schema:load.
+%w[student member officer president].each { |name| Role.find_or_create_by!(name: name) }
+[ "Meeting", "Professional Development", "Service" ].each { |name| EventType.from_name(name).save! }
+
 # Demo records are for local development only. Re-running seeds keeps existing records.
 if Rails.env.development? || ENV["SEED_DEMO_DATA"] == "true"
   ActiveRecord::Base.transaction do
@@ -14,7 +18,8 @@ if Rails.env.development? || ENV["SEED_DEMO_DATA"] == "true"
 
     members = member_data.map do |first_name, last_name, email, major, classification|
       Member.find_or_create_by!(email: email) do |member|
-        member.assign_attributes(first_name: first_name, last_name: last_name, major: major, classification: classification)
+        member.assign_attributes(first_name: first_name, last_name: last_name, major: major, classification: classification,
+          role: Role.find_by!(name: "member"))
       end
     end
 
@@ -29,7 +34,7 @@ if Rails.env.development? || ENV["SEED_DEMO_DATA"] == "true"
 
     events = event_data.map do |attributes|
       Event.find_or_create_by!(name: attributes[:name]) do |event|
-        event.assign_attributes(attributes)
+        event.assign_attributes(attributes.merge(event_type: EventType.from_name(attributes[:event_type])))
       end
     end
 
@@ -40,5 +45,5 @@ if Rails.env.development? || ENV["SEED_DEMO_DATA"] == "true"
 
   puts "Demo data ready: #{Member.count} members, #{Event.count} events, #{Attendance.count} attendance records."
 else
-  puts "Demo seeds only run in development."
+  puts "Reference data ready. Demo seeds only run in development."
 end
