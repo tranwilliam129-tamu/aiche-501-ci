@@ -14,25 +14,14 @@
       </ul>
     </div>
   <% end %>
-  <div class="field">
-    <%= form.label :first_name %>
-    <%= form.text_field :first_name, required: true, autocomplete: "given-name" %>
-  </div>
-  <div class="field">
-    <%= form.label :last_name %>
-    <%= form.text_field :last_name, required: true, autocomplete: "family-name" %>
-  </div>
+  <%= render "profile_fields", form: form %>
   <div class="field">
     <%= form.label :email %>
     <%= form.email_field :email, required: true, autocomplete: "email" %>
   </div>
   <div class="field">
-    <%= form.label :major %>
-    <%= form.text_field :major, required: true, placeholder: "Chemical Engineering" %>
-  </div>
-  <div class="field">
-    <%= form.label :classification %>
-    <%= form.text_field :classification, required: true, placeholder: "Junior" %>
+    <%= form.label :role_id, "Role" %>
+    <%= form.select :role_id, @roles.map { |role| [role.name.humanize, role.id] }, { include_blank: "Select a role" }, { required: true } %>
   </div>
   <div class="actions">
     <%= form.submit "Add member", class: "button" %>

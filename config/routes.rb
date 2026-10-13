@@ -10,9 +10,19 @@ Rails.application.routes.draw do
   # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
 
   root "home#index"
-  resource :role, only: [ :show, :create ]
-  resources :members, only: [ :index, :show, :new, :create, :destroy ]
+  get "help", to: "help#show", as: :help
+  post "/auth/google_oauth2", to: "sessions#unavailable", as: :google_sign_in
+  get "/auth/google_oauth2/callback", to: "sessions#create", as: :google_callback
+  get "/auth/failure", to: "sessions#failure", as: :authentication_failure
+  delete "/sign_out", to: "sessions#destroy", as: :sign_out
+  resource :profile, controller: "members", only: [ :show, :edit, :update ]
+  resources :members, only: [ :index, :show, :new, :create, :edit, :update, :destroy ] do
+    patch :update_role, on: :member
+  end
+  resources :event_types, except: :show
   resources :events, only: [ :index, :show, :new, :create, :edit, :update ] do
+    get :summary, on: :collection
     resources :attendances, only: [ :create, :destroy ]
+    post "attendances/manual", to: "attendances#manual", as: :manual_attendances
   end
 end

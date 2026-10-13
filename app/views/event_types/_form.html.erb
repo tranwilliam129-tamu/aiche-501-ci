@@ -1,0 +1,27 @@
+<%= form_with model: event_type, class: "card event-type-form" do |form| %>
+  <% if event_type.errors.any? %>
+    <div class="flash flash-alert" role="alert">
+      <p>Please correct the following:</p>
+      <ul>
+        <% event_type.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+  <div class="field">
+    <%= form.label :name %>
+    <%= form.text_field :name, required: true, placeholder: "Social" %>
+  </div>
+  <div class="field">
+    <%= form.label :description, "Description (optional)" %>
+    <%= form.text_area :description, rows: 4 %>
+  </div>
+  <% if event_type.persisted? %>
+    <p class="muted">Renaming this type updates its label on every event that uses it.</p>
+  <% end %>
+  <div class="actions">
+    <%= form.submit event_type.persisted? ? "Save event type" : "Add event type", class: "button" %>
+    <%= link_to "Cancel", event_types_path %>
+  </div>
+<% end %>

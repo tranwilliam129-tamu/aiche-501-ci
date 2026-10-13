@@ -3,11 +3,12 @@ require "rails_helper"
 RSpec.describe "Attendance check-in", type: :request do
   include_context "sample records"
 
-  before { post role_path, params: { role: "member" } }
+  before { sign_in(member) }
 
-  it "checks in an existing member and records a timestamp" do
+  it "checks in the signed-in member and ignores forged email and member IDs" do
+    other_member
     expect do
-      post event_attendances_path(event), params: { email: "  #{member.email.upcase}  " }
+      post event_attendances_path(event), params: { email: other_member.email, member_id: other_member.id }
     end.to change(Attendance, :count).by(1)
 
     attendance = event.attendances.find_by!(member: member)
@@ -49,8 +50,9 @@ RSpec.describe "Attendance check-in", type: :request do
   end
 
   it "rejects an unknown email" do
+    sign_in_as("officer")
     expect do
-      post event_attendances_path(event), params: { email: "unknown@example.com" }
+      post event_manual_attendances_path(event), params: { email: "unknown@example.com" }
     end.not_to change(Attendance, :count)
 
     follow_redirect!
@@ -58,20 +60,21 @@ RSpec.describe "Attendance check-in", type: :request do
   end
 
   it "rejects blank or missing input" do
+    sign_in_as("officer")
     [ "  ", nil ].each do |email|
       expect do
-        post event_attendances_path(event), params: { email: email }
+        post event_manual_attendances_path(event), params: { email: email }
       end.not_to change(Attendance, :count)
 
       follow_redirect!
-      expect(response.body).to include("Enter your email address.")
+      expect(response.body).to include("Enter the member&#39;s email address.")
     end
   end
 
   it "lets officers add and remove attendance" do
-    post role_path, params: { role: "officer" }
+    sign_in_as("officer")
     expect do
-      post event_attendances_path(event), params: { email: member.email }
+      post event_manual_attendances_path(event), params: { email: "  #{member.email.upcase}  " }
     end.to change(Attendance, :count).by(1)
 
     attendance = event.attendances.find_by!(member: member)
@@ -84,12 +87,19 @@ RSpec.describe "Attendance check-in", type: :request do
   end
 
   it "does not remove attendance belonging to a different event" do
-    post role_path, params: { role: "officer" }
+    sign_in_as("officer")
     attendance = other_event.attendances.create!(member: member)
 
     expect do
       delete event_attendance_path(event, attendance)
     end.not_to change(Attendance, :count)
     expect(response).to have_http_status(:not_found)
+  end
+
+  it "requires officer access for manual attendance" do
+    expect do
+      post event_manual_attendances_path(event), params: { email: other_member.email }
+    end.not_to change(Attendance, :count)
+    expect(response).to redirect_to(root_path)
   end
 end
