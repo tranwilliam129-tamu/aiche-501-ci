@@ -53,7 +53,7 @@ class MembersController < ApplicationController
       return render :bulk_new, status: :unprocessable_content
     end
 
-    role = Role.find_by!(name: @role_name)
+    role = Role.find_or_create_by!(name: @role_name)
     unique_emails = email_list.uniq
     existing_emails = Member.where(email: unique_emails).pluck(:email)
     new_emails = unique_emails - existing_emails

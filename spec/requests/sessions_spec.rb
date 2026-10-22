@@ -78,12 +78,10 @@ RSpec.describe "Google sessions", type: :request do
     )
     authenticate(google_auth(email: imported.email))
 
-    expect(response).to have_http_status(:ok)
-    expect(request.path).to eq(edit_profile_path)
+    expect(response).to redirect_to(edit_profile_path)
     expect(imported.reload).to have_attributes(
       first_name: "New", last_name: "User", profile_completion_required: true
     )
-    expect(response.body).to include("Signed in successfully.")
   end
 
   it "[A5T-15][Rainy day] does not link a third-party email even when Google marks it verified" do

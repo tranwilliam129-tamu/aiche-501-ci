@@ -15,7 +15,7 @@
   <div class="field">
     <%= form.label :role_name, "Role" %>
     <%= form.select :role_name, [ [ "Student", "student" ], [ "Member", "member" ], [ "Officer", "officer" ] ],
-      { selected: @role_name }, { required: true } %>
+      { selected: @role_name, include_blank: false } %>
   </div>
   <div class="actions">
     <%= form.submit "Add members", class: "button" %>
