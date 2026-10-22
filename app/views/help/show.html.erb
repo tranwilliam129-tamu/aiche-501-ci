@@ -68,5 +68,67 @@
         </article>
       </div>
     </section>
+    <section class="section-space" aria-labelledby="administration-heading">
+      <h2 id="administration-heading">Administration and Maintenance</h2>
+      <p>This preliminary guide helps Officers and the President maintain the application and train future administrators. Links and application-specific details will be added later.</p>
+      <p>Access to GitHub, Heroku, and Google Cloud must be provided separately from your website role.</p>
+      <div class="card-grid">
+        <article class="card">
+          <h3>Training Future Administrators</h3>
+          <ul>
+            <li>Use this help page to teach event, member, and attendance management. Explain each account role and who should receive it.</li>
+            <li>Show the technical maintainer how to access GitHub, Heroku, and Google Cloud, publish updates, and troubleshoot common problems.</li>
+            <li>Have new administrators practice in the development application before changing the live website. Confirm they can complete the tasks independently and teach another administrator.</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Application Maintenance</h3>
+          <ol>
+            <li>Add and test changes on GitHub's <code>dev</code> branch. Create a pull request from <code>dev</code> to <code>test</code>, then, after testing, another from <code>test</code> to <code>main</code> for production.</li>
+            <li>In the production Heroku app, open <strong>Deploy</strong>, select <code>main</code>, and click <strong>Deploy Branch</strong>.</li>
+            <li>Wait for a successful deployment, then check Google sign-in, events, and attendance.</li>
+          </ol>
+          <p>To republish the current version, repeat the deployment steps. Changes to the database may also require database migrations.</p>
+        </article>
+        <article class="card">
+          <h3>Managing Application Settings</h3>
+          <ul>
+            <li>In Heroku, open <strong>Settings</strong> and find <strong>Config Vars</strong>. These hold settings such as Google sign-in credentials and the database connection.</li>
+            <li>Use the exact variable name required by the application and the value supplied by the related service. Change settings only when needed, then check the website.</li>
+            <li>Keep passwords, secret keys, and other private values out of GitHub, help pages, and shared screenshots.</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Maintaining Google Sign-In</h3>
+          <p>Working Google sign-in should not need routine changes.</p>
+          <ul>
+            <li>If the website address changes, update the authorized redirect URI in Google Cloud's OAuth settings to exactly match the website address followed by <code>/auth/google_oauth2/callback</code>.</li>
+            <li>If Google credentials change, update the matching Heroku Config Vars. Test signing in and signing out afterward.</li>
+            <li>From a signed-out session, test a failed or canceled sign-in. Confirm the user stays signed out, cannot access protected pages, and receives a clear message.</li>
+          </ul>
+          <p>Google sign-in identifies the user; their website role determines which features they can access.</p>
+        </article>
+        <article class="card">
+          <h3>Troubleshooting Common Problems</h3>
+          <ul>
+            <li><strong>Updates are not showing:</strong> Confirm the changes were merged into <code>main</code> and deployed successfully.</li>
+            <li><strong>Deployment failed:</strong> Review the failed deployment's build log in Heroku.</li>
+            <li><strong>Google sign-in is failing:</strong> Check the Google credentials and authorized redirect URI against the live application.</li>
+            <li><strong>A user cannot access officer features:</strong> Check their Google account and website role.</li>
+            <li><strong>The website is unavailable:</strong> Check the application and database status, billing, and error logs in Heroku.</li>
+          </ul>
+          <p>If the issue continues, record the error message and the steps that caused it for the administrator responsible for maintenance.</p>
+        </article>
+        <article class="card">
+          <h3>Routine Maintenance and Turnover</h3>
+          <ul>
+            <li>Keep hosting and database subscriptions active. Check that database backups are available before changes affecting stored data.</li>
+            <li>Review access when officers change, including access to external services, and remove access that is no longer needed.</li>
+            <li>Before turnover, add current application details, required setting names, and database update instructions to this guide, keeping secret values private.</li>
+            <li>Update the guide whenever the process changes, and keep a separate copy available in case the website is unavailable.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
   <% end %>
 </div>

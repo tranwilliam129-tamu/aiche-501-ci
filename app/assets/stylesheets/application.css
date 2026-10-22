@@ -54,7 +54,8 @@ main.container { min-height: 72vh; padding: 2.5rem 0; }
 .summary-total { color: var(--maroon); font-size: 3rem; font-weight: 750; line-height: 1.2; }
 .help-guide .card-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); }
 .help-guide h3 { margin-top: 0; }
-.help-guide ol { padding-left: 1.25rem; }
+.help-guide ol, .help-guide ul { padding-left: 1.25rem; }
+.help-guide code { overflow-wrap: anywhere; }
 .help-guide li + li { margin-top: 0.65rem; }
 .button:disabled { opacity: 0.55; cursor: not-allowed; }
 .field { margin-bottom: 1.2rem; }
