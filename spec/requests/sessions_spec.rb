@@ -72,6 +72,20 @@ RSpec.describe "Google sessions", type: :request do
     expect(response).to redirect_to(root_path)
   end
 
+  it "sends an imported account to profile completion after Google sign-in" do
+    imported = Member.create!(
+      email: "imported@gmail.com", role: member_role, profile_completion_required: true
+    )
+    authenticate(google_auth(email: imported.email))
+
+    expect(response).to have_http_status(:ok)
+    expect(request.path).to eq(edit_profile_path)
+    expect(imported.reload).to have_attributes(
+      first_name: "New", last_name: "User", profile_completion_required: true
+    )
+    expect(response.body).to include("Signed in successfully.")
+  end
+
   it "[A5T-15][Rainy day] does not link a third-party email even when Google marks it verified" do
     original = member.attributes
     expect { authenticate(google_auth(email: member.email)) }.not_to change(Member, :count)

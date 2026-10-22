@@ -1,16 +1,17 @@
+<% required_for_completion = @member == current_user && @member.profile_completion_required? %>
 <div class="field">
   <%= form.label :first_name %>
-  <%= form.text_field :first_name, autocomplete: "given-name" %>
+  <%= form.text_field :first_name, autocomplete: "given-name", required: required_for_completion %>
 </div>
 <div class="field">
   <%= form.label :last_name %>
-  <%= form.text_field :last_name, autocomplete: "family-name" %>
+  <%= form.text_field :last_name, autocomplete: "family-name", required: required_for_completion %>
 </div>
 <div class="field">
   <%= form.label :major %>
-  <%= form.text_field :major, placeholder: "Chemical Engineering" %>
+  <%= form.text_field :major, placeholder: "Chemical Engineering", required: required_for_completion %>
 </div>
 <div class="field">
   <%= form.label :classification %>
-  <%= form.text_field :classification, placeholder: "Junior" %>
+  <%= form.text_field :classification, placeholder: "Junior", required: required_for_completion %>
 </div>

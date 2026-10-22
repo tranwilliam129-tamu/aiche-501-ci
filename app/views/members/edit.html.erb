@@ -1,11 +1,16 @@
 <% content_for :title, "Edit profile | AIChE Attendance" %>
 <% profile_url = @member == current_user ? profile_path : member_path(@member) %>
+<% profile_completion_required = @member == current_user && @member.profile_completion_required? %>
 <%= link_to "Back to profile", profile_url %>
 <div class="page-heading">
   <p class="eyebrow"><%= @member == current_user ? "My profile" : "Member information" %></p>
   <h1>Edit profile</h1>
   <p><%= @member.full_name.presence || @member.email %></p>
-  <p>Name, major, and classification are optional. You can complete them whenever you are ready.</p>
+  <% if profile_completion_required %>
+    <p>Complete your name, major, and classification to finish setting up your account and continue.</p>
+  <% else %>
+    <p>Name, major, and classification are optional. You can complete them whenever you are ready.</p>
+  <% end %>
 </div>
 <%= form_with model: @member, url: profile_url, method: :patch, class: "card member-form" do |form| %>
   <% if @member.errors.any? %>
@@ -25,7 +30,7 @@
   <p class="muted">Email and role cannot be changed in this form.</p>
   <%= render "profile_fields", form: form %>
   <div class="actions">
-    <%= form.submit "Save profile", class: "button" %>
-    <%= link_to "Cancel", profile_url %>
+    <%= form.submit(profile_completion_required ? "Complete profile" : "Save profile", class: "button") %>
+    <%= link_to "Cancel", profile_url unless profile_completion_required %>
   </div>
 <% end %>

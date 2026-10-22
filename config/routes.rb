@@ -18,6 +18,8 @@ Rails.application.routes.draw do
   resource :profile, controller: "members", only: [ :show, :edit, :update ]
   resources :members, only: [ :index, :show, :new, :create, :edit, :update, :destroy ] do
     patch :update_role, on: :member
+    get :bulk_new, on: :collection
+    post :bulk_create, on: :collection
   end
   resources :event_types, except: :show
   resources :events, only: [ :index, :show, :new, :create, :edit, :update ] do
