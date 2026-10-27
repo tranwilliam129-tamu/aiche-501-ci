@@ -17,6 +17,7 @@ Rails.application.routes.draw do
   delete "/sign_out", to: "sessions#destroy", as: :sign_out
   resource :profile, controller: "members", only: [ :show, :edit, :update ]
   resources :members, only: [ :index, :show, :new, :create, :edit, :update, :destroy ] do
+    get :leaderboard, on: :collection
     patch :update_role, on: :member
     get :bulk_new, on: :collection
     post :bulk_create, on: :collection

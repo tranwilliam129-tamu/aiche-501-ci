@@ -13,6 +13,13 @@ class Member < ApplicationRecord
   validates :google_uid, uniqueness: true, allow_nil: true
   validates :google_uid, format: { with: /\A\S+\z/ }, allow_nil: true
 
+  def self.attendance_leaderboard
+    left_joins(:attendances)
+      .select("members.*, COUNT(attendances.id) AS attendance_count")
+      .group("members.id")
+      .order(Arel.sql("COUNT(attendances.id) DESC"), :last_name, :first_name, :id)
+  end
+
   def self.search_by_name(query)
     # Match every word, in any order. Fall back to Google names only when the
     # profile has no first/last name, as full_name does for the directory label.

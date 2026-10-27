@@ -90,7 +90,7 @@ RSpec.describe "Yearly event summaries", type: :request do
       expect(response.parsed_body.at_css(".empty-state").text).to include("No events recorded for 2020.")
       expect(response.parsed_body.css(".card-grid article")).to be_empty
       expect(response.parsed_body.at_css("main a[href='#{events_path}']").text).to eq("Back to events")
-      expect(response.parsed_body.at_css("a[href='#{summary_events_path}']").text).to eq("Current year")
+      expect(response.parsed_body.at_css("main a[href='#{summary_events_path}']").text).to eq("Current year")
     end
 
     it "[A5T-8][Rainy day] works when there are no event records at all" do
@@ -150,13 +150,13 @@ RSpec.describe "Yearly event summaries", type: :request do
   end
 
   %w[officer president].each do |role|
-  it "[A5T-8][Sunny day] lets a #{role} open the summary from Events without a link on Home" do
+    it "[A5T-8][Sunny day] lets a #{role} open the summary from Reports or Events" do
       sign_in_as(role)
 
       get root_path
-      expect(response.parsed_body.css("a[href='#{summary_events_path}']")).to be_empty
+      expect(response.parsed_body.at_css("nav .reports-menu a[href='#{summary_events_path}']").text).to eq("Yearly summary")
       get events_path
-      expect(response.parsed_body.at_css("a[href='#{summary_events_path}']").text).to eq("Yearly summary")
+      expect(response.parsed_body.at_css("main a[href='#{summary_events_path}']").text).to eq("Yearly summary")
       get summary_events_path
       expect(response).to have_http_status(:ok)
     end
