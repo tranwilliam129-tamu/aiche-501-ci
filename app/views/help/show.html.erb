@@ -30,7 +30,7 @@
       </article>
       <article class="card">
         <h3>Your profile and account</h3>
-        <p>Open <%= current_user ? link_to("My profile", profile_path) : tag.strong("My profile") %> to see your information and attendance history.</p>
+        <p>Open your account menu at the top right and choose <%= current_user ? link_to("My profile", profile_path) : tag.strong("My profile") %> to see your information and attendance history.</p>
         <p>Choose <strong>Edit profile</strong> to update your name, major, or classification. These fields are optional. Email and role are not editable in this form.</p>
         <p>New accounts start as Students. Ask an officer if your membership role or attendance needs correcting.</p>
         <p>Choose <strong>Sign out</strong> when you are done, especially on a shared computer.</p>
@@ -68,6 +68,11 @@
           <h3>View yearly totals</h3>
           <p>Open <%= link_to "Events", events_path %> and choose <strong>Yearly summary</strong>. Enter a year and select <strong>View summary</strong>.</p>
           <p>The total counts each event dated January 1 through December 31 of that year, including canceled and upcoming events. The events counted are listed below the total.</p>
+        </article>
+        <article class="card">
+          <h3>Track member participation</h3>
+          <p>Open <strong>Reports</strong> in the navigation and choose <%= link_to "Attendance leaderboard", leaderboard_members_path %>.</p>
+          <p>Choose <strong>Overall</strong> to see everyone, or filter to <strong>Officers</strong> (including the president), <strong>Members</strong>, or <strong>Students</strong>. People with no check-ins are included. Each view ranks people by all-time attendance, with equal totals sharing a rank. The selected view updates every 15 seconds while visible, including new check-ins and attendance corrections.</p>
         </article>
       </div>
     </section>

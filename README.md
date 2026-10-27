@@ -33,6 +33,19 @@ The container must publish port 3000 to use the app from your host browser.
 
 ## Sign-in and attendance
 
+- The top navigation groups browsing links separately from account controls.
+  **Reports** contains **Attendance leaderboard** and **Yearly summary** for
+  Officers and Presidents. The account menu contains **My profile** and **Sign out**.
+- Officers and Presidents can view `/members/leaderboard` to see every directory
+  profile and its all-time attendance, including zero check-ins. Choose from
+  **Overall** (everyone), **Officers** (including the President), **Members**, or
+  **Students**. The role filter is kept in the URL and
+  preserved during automatic refreshes. Empty groups show a helpful message.
+  Each view ranks totals highest first; ties share a rank (1, 1, 3), ordered by
+  last name, first name, and profile ID. Missing names fall back to Google names or email. Counts come directly
+  from attendance records, so check-ins and removals require no separate update.
+  While visible, the page refreshes its table every 15 seconds and on refocus.
+  Each refresh rechecks the stored role. Visitors and other roles cannot access it.
 - The **How to use** button in the navigation opens `/help`, a short usage guide.
   Everyone can read the basics for browsing events, checking in, and editing their
   own profile. Signed-in Officers and Presidents also see instructions for managing

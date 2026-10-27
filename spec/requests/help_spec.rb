@@ -42,10 +42,9 @@ RSpec.describe "Website usage guide", type: :request do
       administration_guide = response.parsed_body.at_css("section[aria-labelledby='administration-heading']")
       expect(administration_guide).to be_present
       expect(administration_guide.text).to include("Administration and Maintenance", "Deploy Branch", "Config Vars")
-      # The guide directs officers to Events; the summary button belongs there.
-      expect(response.parsed_body.css("a[href='#{summary_events_path}']")).to be_empty
+      expect(response.parsed_body.at_css("nav a[href='#{summary_events_path}']")).to be_present
       paths = officer_guide.css("a[href]").map { |link| link["href"] }.uniq
-      expect(paths).to contain_exactly(events_path, members_path, event_types_path)
+      expect(paths).to contain_exactly(events_path, members_path, event_types_path, leaderboard_members_path)
       paths.each do |path|
         get path
         expect(response).to have_http_status(:ok)

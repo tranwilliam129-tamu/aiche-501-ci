@@ -1,6 +1,6 @@
 class MembersController < ApplicationController
   before_action :require_login
-  before_action :require_officer, only: [ :index, :new, :create, :update_role, :destroy ]
+  before_action :require_officer, only: [ :index, :leaderboard, :new, :create, :update_role, :destroy ]
   before_action :require_president, only: [ :bulk_new, :bulk_create ]
   before_action :set_member, only: [ :show, :edit, :update, :update_role, :destroy ]
   before_action :require_profile_access, only: [ :show, :edit, :update ]
@@ -13,6 +13,17 @@ class MembersController < ApplicationController
 
   def show
     set_attendances
+  end
+
+  def leaderboard
+    response.headers["Cache-Control"] = "no-store"
+    @leaderboard_role = params.permit(:role)[:role].presence_in(%w[officer member student])
+    members = Member.attendance_leaderboard
+    if @leaderboard_role
+      role_names = @leaderboard_role == "officer" ? %w[officer president] : [ @leaderboard_role ]
+      members = members.joins(:role).where(roles: { name: role_names })
+    end
+    @members = members.to_a
   end
 
   def new

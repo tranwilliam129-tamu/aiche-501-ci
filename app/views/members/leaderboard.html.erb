@@ -1,0 +1,58 @@
+<% content_for :title, "Attendance Leaderboard | AIChE Attendance" %>
+<% content_for :head do %>
+  <meta name="turbo-cache-control" content="no-cache">
+<% end %>
+
+<div class="page-heading heading-with-action">
+  <div>
+    <p class="eyebrow">Participation</p>
+    <h1>Attendance leaderboard</h1>
+    <p>View everyone or choose a role to compare attendance. Equal attendance totals share the same rank within each view.</p>
+  </div>
+  <%= link_to "Member directory", members_path, class: "button button-secondary" %>
+</div>
+
+<% leaderboard_views = { "Overall" => nil, "Officers" => "officer", "Members" => "member", "Students" => "student" } %>
+<nav class="leaderboard-filters" aria-label="Leaderboard views">
+  <% leaderboard_views.each do |label, role| %>
+    <%= link_to label, leaderboard_members_path(role: role), class: "leaderboard-filter-link", aria: { current: @leaderboard_role == role ? "page" : nil } %>
+  <% end %>
+</nav>
+<% if @leaderboard_role == "officer" %>
+  <p class="muted">The Officers view includes the president.</p>
+<% end %>
+
+<section data-controller="leaderboard-refresh"
+         data-leaderboard-refresh-url-value="<%= leaderboard_members_path(role: @leaderboard_role) %>"
+         data-action="visibilitychange@document->leaderboard-refresh#refresh focus@window->leaderboard-refresh#refresh turbo:frame-missing->leaderboard-refresh#navigate">
+  <p class="muted">All-time attendance · Updates every 15 seconds while this page is visible.</p>
+  <%= turbo_frame_tag "attendance-leaderboard", target: "_top", refresh: "morph", data: { leaderboard_refresh_target: "frame" } do %>
+    <div class="card leaderboard-card">
+      <% if @members.any? %>
+        <div class="table-scroll">
+          <table class="leaderboard-table">
+            <caption><%= leaderboard_views.key(@leaderboard_role) %> · <%= pluralize(@members.size, "member") %> · Highest attendance first</caption>
+            <thead>
+              <tr><th scope="col">Rank</th><th scope="col">Member</th><th scope="col" class="attendance-total">Total attendance</th></tr>
+            </thead>
+            <tbody>
+              <% rank = 0 %>
+              <% previous_count = nil %>
+              <% @members.each_with_index do |member, index| %>
+                <% rank = index + 1 if member.attendance_count != previous_count %>
+                <% previous_count = member.attendance_count %>
+                <tr>
+                  <td class="leaderboard-rank"><%= rank %></td>
+                  <th scope="row"><%= link_to member.full_name.presence || member.email, member_path(member) %></th>
+                  <td class="attendance-total"><%= number_with_delimiter(member.attendance_count) %></td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      <% else %>
+        <p class="muted">No people in this view yet. Choose another view or add members to start tracking participation.</p>
+      <% end %>
+    </div>
+  <% end %>
+</section>
