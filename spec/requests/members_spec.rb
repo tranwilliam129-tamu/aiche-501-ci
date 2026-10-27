@@ -16,6 +16,7 @@ RSpec.describe "Member management", type: :request do
       get members_path
 
       expect(response.parsed_body.at_css("a[href='#{new_member_path}']").text).to eq("Add member")
+      expect(response.parsed_body.at_css("a[href='#{bulk_new_members_path}']")).to be_nil
       delete_form = response.parsed_body.at_css("form[action='#{member_path(member)}']")
       expect(delete_form.at_css('input[name="_method"]')["value"]).to eq("delete")
       expect(delete_form["data-turbo-confirm"]).to include(member.full_name, "attendance records")
@@ -160,6 +161,78 @@ RSpec.describe "Member management", type: :request do
       end.to change(Member, :count).by(-1)
 
       expect(response).to redirect_to(members_path)
+    end
+  end
+
+  context "as the president" do
+    before { sign_in_as("president") }
+
+    it "shows the multiple-member form with only the supported roles" do
+      get members_path
+      expect(response.parsed_body.at_css("a[href='#{bulk_new_members_path}']").text).to eq("Add Multiple members")
+
+      get bulk_new_members_path
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("separated by commas")
+      options = response.parsed_body.css('select[name="role_name"] option').map { |option| option["value"] }
+      expect(options).to eq(%w[student member officer])
+      expect(options).not_to include("president")
+    end
+
+    it "creates one incomplete profile per new email and skips duplicates" do
+      existing_member = member
+      expect do
+        post bulk_create_members_path, params: {
+          emails: " new.person@example.com, NEW.PERSON@example.com, #{existing_member.email} ",
+          role_name: "officer"
+        }
+      end.to change(Member, :count).by(1)
+
+      imported = Member.find_by!(email: "new.person@example.com")
+      expect(imported).to have_attributes(
+        first_name: nil, last_name: nil, major: nil, classification: nil,
+        google_uid: nil, profile_completion_required: true
+      )
+      expect(imported.role.name).to eq("officer")
+      expect(response).to redirect_to(members_path)
+      follow_redirect!
+      expect(response.body).to include("Added 1 member.", "Skipped 2 duplicate emails.")
+    end
+
+    it "rejects invalid emails and president role without creating any profiles" do
+      [ [ "valid@example.com, invalid-email", "member" ],
+        [ "valid@example.com", "president" ] ].each do |emails, role_name|
+        expect do
+          post bulk_create_members_path, params: { emails: emails, role_name: role_name }
+        end.not_to change(Member, :count)
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expected_error = emails.include?("invalid") ? "Check these invalid email addresses" : "Select Student, Member, or Officer"
+        expect(response.body).to include(expected_error)
+      end
+    end
+
+    it "rejects an empty email list" do
+      expect do
+        post bulk_create_members_path, params: { emails: " ,  ", role_name: "member" }
+      end.not_to change(Member, :count)
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("Enter at least one email address.")
+    end
+  end
+
+  [ "officer", "member", "student" ].each do |role|
+    it "does not allow a #{role} to access bulk enrollment" do
+      sign_in_as(role)
+      get bulk_new_members_path
+      expect(response).to redirect_to(root_path)
+      expect(response.body).not_to include("Add Multiple members")
+
+      expect do
+        post bulk_create_members_path, params: { emails: "new@example.com", role_name: "officer" }
+      end.not_to change(Member, :count)
+      expect(response).to redirect_to(root_path)
     end
   end
 

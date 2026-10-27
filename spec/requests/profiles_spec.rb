@@ -7,6 +7,35 @@ RSpec.describe "Profile viewing and editing", type: :request do
     { first_name: "Taylor", last_name: "Lee", major: "Chemistry", classification: "Senior" }
   end
 
+  it "requires imported members to complete all profile fields before using the application" do
+    imported = Member.create!(
+      email: "imported@example.com", role: member_role, profile_completion_required: true
+    )
+    sign_in(imported)
+
+    [ root_path, events_path, help_path, profile_path ].each do |path|
+      get path
+      expect(response).to redirect_to(edit_profile_path)
+    end
+
+    get edit_profile_path
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Complete your name, major, and classification")
+    %w[first_name last_name major classification].each do |field|
+      expect(response.parsed_body.at_css("input[name='member[#{field}]']")["required"]).to be_present
+    end
+
+    patch profile_path, params: { member: { first_name: "Taylor" } }
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(imported.reload.profile_completion_required).to be(true)
+
+    patch profile_path, params: { member: profile_attributes }
+    expect(response).to redirect_to(profile_path)
+    expect(imported.reload).to have_attributes(profile_attributes.merge(profile_completion_required: false))
+    get root_path
+    expect(response).to have_http_status(:ok)
+  end
+
   %w[student member officer president treasurer].each do |role|
     context "signed in as #{role}" do
       let!(:person) { sign_in_as(role) }

@@ -52,6 +52,9 @@
           <h3>Find and manage members</h3>
           <p>Open <%= link_to "Members", members_path %> and search by first or last name. Select a result to open the correct profile, or choose <strong>Clear search</strong> to show everyone.</p>
           <p>Choose <strong>Add member</strong> to create a profile, or <strong>Edit profile</strong> on a person's page to update their information.</p>
+          <% if current_role == "president" %>
+            <p>Choose <strong>Add Multiple members</strong> to paste comma-separated email addresses and assign the same Student, Member, or Officer role to each. Imported members must complete their name, major, and classification after signing in.</p>
+          <% end %>
           <p>Use <strong>Change role</strong> on another person's profile to update their access. You cannot change your own role.</p>
           <p><strong>Delete</strong> in the directory removes that member and their attendance records after confirmation.</p>
         </article>

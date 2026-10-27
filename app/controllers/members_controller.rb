@@ -1,6 +1,7 @@
 class MembersController < ApplicationController
   before_action :require_login
   before_action :require_officer, only: [ :index, :new, :create, :update_role, :destroy ]
+  before_action :require_president, only: [ :bulk_new, :bulk_create ]
   before_action :set_member, only: [ :show, :edit, :update, :update_role, :destroy ]
   before_action :require_profile_access, only: [ :show, :edit, :update ]
   before_action :set_roles, only: [ :new, :create, :show, :update_role ], if: :officer?
@@ -29,14 +30,69 @@ class MembersController < ApplicationController
     end
   end
 
+  def bulk_new
+    @emails = ""
+    @role_name = "member"
+  end
+
+  def bulk_create
+    @emails = params[:emails].to_s
+    @role_name = params[:role_name].to_s
+    email_list = @emails.split(",").map { |email| Member.normalize_value_for(:email, email) }.reject(&:blank?)
+    allowed_roles = %w[student member officer]
+    invalid_emails = email_list.uniq.reject { |email| email.match?(URI::MailTo::EMAIL_REGEXP) }
+
+    if email_list.empty? || invalid_emails.any? || !allowed_roles.include?(@role_name)
+      @bulk_error = if email_list.empty?
+        "Enter at least one email address."
+      elsif invalid_emails.any?
+        "Check these invalid email addresses: #{invalid_emails.join(', ')}."
+      else
+        "Select Student, Member, or Officer."
+      end
+      return render :bulk_new, status: :unprocessable_content
+    end
+
+    role = Role.find_or_create_by!(name: @role_name)
+    unique_emails = email_list.uniq
+    existing_emails = Member.where(email: unique_emails).pluck(:email)
+    new_emails = unique_emails - existing_emails
+
+    Member.transaction do
+      new_emails.each do |email|
+        Member.create!(email: email, role: role, profile_completion_required: true)
+      end
+    end
+
+    skipped_count = email_list.length - new_emails.length
+    notice = "Added #{new_emails.length} #{'member'.pluralize(new_emails.length)}."
+    notice += " Skipped #{skipped_count} duplicate #{'email'.pluralize(skipped_count)}."
+    redirect_to members_path, notice: notice, status: :see_other
+  rescue ActiveRecord::RecordNotUnique
+    @bulk_error = "One or more accounts were added by another request. Please submit the list again."
+    render :bulk_new, status: :unprocessable_content
+  end
+
   def edit
   end
 
   def update
-    if @member.update(profile_params)
+    @member.assign_attributes(profile_params)
+    profile_completion_required = @member == current_user && @member.profile_completion_required?
+    if profile_completion_required
+      missing_fields = %i[first_name last_name major classification].select { |field| @member.public_send(field).blank? }
+      if missing_fields.any?
+        missing_fields.each { |field| @member.errors.add(field, :blank) }
+        return render :edit, status: :unprocessable_content
+      end
+      @member.profile_completion_required = false
+    end
+
+    if @member.save
       redirect_to @member == current_user ? profile_path : member_path(@member),
         notice: "Profile updated.", status: :see_other
     else
+      @member.profile_completion_required = true if profile_completion_required
       render :edit, status: :unprocessable_content
     end
   end
