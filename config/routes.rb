@@ -25,6 +25,7 @@ Rails.application.routes.draw do
   resources :event_types, except: :show
   resources :events, only: [ :index, :show, :new, :create, :edit, :update ] do
     get :summary, on: :collection
+    resource :check_in_code, only: [ :create, :update ]
     resources :attendances, only: [ :create, :destroy ]
     post "attendances/manual", to: "attendances#manual", as: :manual_attendances
   end

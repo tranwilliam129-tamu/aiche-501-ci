@@ -3,12 +3,15 @@ require "rails_helper"
 RSpec.describe "Attendance check-in", type: :request do
   include_context "sample records"
 
-  before { sign_in(member) }
+  before do
+    sign_in(member)
+    event.generate_check_in_code!
+  end
 
   it "checks in the signed-in member and ignores forged email and member IDs" do
     other_member
     expect do
-      post event_attendances_path(event), params: { email: other_member.email, member_id: other_member.id }
+      post event_attendances_path(event), params: { check_in_code: event.check_in_code, email: other_member.email, member_id: other_member.id }
     end.to change(Attendance, :count).by(1)
 
     attendance = event.attendances.find_by!(member: member)
@@ -28,7 +31,7 @@ RSpec.describe "Attendance check-in", type: :request do
         expect(response.parsed_body.at_css("form[action='#{event_attendances_path(event)}'] input[type='submit'][value='Check in']:not([disabled])")).to be_present
 
         expect do
-          post event_attendances_path(event), params: { email: member.email }
+          post event_attendances_path(event), params: { check_in_code: event.check_in_code, email: member.email }
         end.to change { event.attendances.where(member: member).count }.by(1)
 
         expect(response).to redirect_to(event_path(event))
@@ -42,7 +45,7 @@ RSpec.describe "Attendance check-in", type: :request do
   it "does not create duplicate attendance" do
     event.attendances.create!(member: member)
     expect do
-      post event_attendances_path(event), params: { email: member.email }
+      post event_attendances_path(event), params: { check_in_code: event.check_in_code, email: member.email }
     end.not_to change(Attendance, :count)
 
     follow_redirect!

@@ -87,8 +87,9 @@ RSpec.describe "Attendance leaderboard", type: :request do
     expect(leaderboard_rows.map(&:last)).to all(eq(0))
 
     sign_in(member)
-    post event_attendances_path(event)
-    post event_attendances_path(event)
+    code = event.generate_check_in_code!
+    post event_attendances_path(event), params: { check_in_code: code }
+    post event_attendances_path(event), params: { check_in_code: code }
     expect(member.attendances.count).to eq(1)
     sign_in(viewer)
     get leaderboard_members_path, headers: { "Turbo-Frame" => "attendance-leaderboard" }

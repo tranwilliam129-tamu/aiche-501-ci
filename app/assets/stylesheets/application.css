@@ -57,6 +57,7 @@ main.container { min-height: 72vh; padding: 2.5rem 0; }
 .section-space, .help-card { margin-top: 2rem; }
 .help-card { border-left: 4px solid var(--maroon); }
 .muted, .site-footer { color: var(--muted); }
+.check-in-code { color: var(--maroon); font-size: clamp(1.5rem, 6vw, 2.5rem); font-weight: 750; letter-spacing: 0.15em; }
 .button { display: inline-block; border: 1px solid var(--maroon); border-radius: 0.4rem; background: var(--maroon); color: white; font: inherit; font-weight: 600; padding: 0.65rem 1rem; text-decoration: none; cursor: pointer; }
 .button:hover { background: #710e0e; color: white; text-decoration: none; }
 .button-secondary { background: white; color: var(--maroon); }
