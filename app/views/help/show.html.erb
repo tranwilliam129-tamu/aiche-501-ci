@@ -24,9 +24,10 @@
         <ol>
           <li>Choose <strong>Sign in with Google</strong> in the navigation. Use the same Google account each time.</li>
           <li>Open <%= link_to "Events", events_path %> and select an event to see its date, location, and status.</li>
-          <li>Select <strong>Check in</strong> on the event page and look for the confirmation message.</li>
+          <li>Enter the event's <strong>Check-in code</strong> shared by an officer, select <strong>Check in</strong>, and look for the confirmation message. Uppercase and lowercase both work.</li>
         </ol>
         <p>Check-in records attendance for your signed-in account. An already-checked-in message means your attendance is already recorded for that event.</p>
+        <p>If check-in is not available or your code is rejected, ask an officer for the current code for that event.</p>
       </article>
       <article class="card">
         <h3>Your profile and account</h3>
@@ -61,7 +62,8 @@
         <article class="card">
           <h3>Manage attendance</h3>
           <p>Open an event to see its attendance list and check-in times.</p>
-          <p>Under <strong>Add attendance for another person</strong>, enter the email of an existing profile and select <strong>Add attendance</strong>. Your own <strong>Check in</strong> button always records your attendance.</p>
+          <p>Choose <strong>Generate check-in code</strong> on the event page and share the displayed code with attendees. Only Officers and Presidents can generate or view it here. <strong>Generate new code</strong> replaces it immediately; the old code stops working and existing attendance is kept.</p>
+          <p>Under <strong>Add attendance for another person</strong>, enter the email of an existing profile and select <strong>Add attendance</strong>. This manual correction does not require a code. Your own <strong>Check in</strong> form requires the code and always records your attendance.</p>
           <p>Use <strong>Remove</strong> beside an attendance record to correct a mistaken check-in. You will be asked to confirm.</p>
         </article>
         <article class="card">

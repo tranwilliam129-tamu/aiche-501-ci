@@ -60,6 +60,21 @@ The container must publish port 3000 to use the app from your host browser.
   and attendance are preserved. Conflicting or untrusted links are rejected.
 - Signed-in users check in as themselves; submitted email/member IDs cannot change
   that identity. **Sign out** clears the app session, not the Google browser session.
+- Officers and Presidents use **Generate check-in code** on an event page to
+  create a random, unique 8-character code and share it with attendees. Only those
+  roles can view or manage the saved code. **Generate new code** replaces it
+  immediately without changing existing attendance. Repeating the initial generate
+  request preserves the current code.
+- Self check-in requires the current code for that specific event, including for
+  Officers and Presidents. Codes ignore letter case and surrounding whitespace.
+  Missing, incorrect, malformed, other-event, and replaced codes are rejected.
+  Events without a code cannot accept self check-in until an officer generates one;
+  this also applies to existing events after migrating. Existing attendance is kept.
+  Officer-only manual attendance additions and removals still work without a code.
+  Duplicate check-ins remain protected by model validation and a database index.
+  Self check-in is limited to 10 attempts per minute per signed-in account;
+  manual attendance corrections are unaffected. Codes are filtered from request
+  logs, and event pages disable browser/Turbo caching of role-specific content.
 - **My profile** lets every signed-in user (including Students) view their own
   information and attendance, then edit their name, major, and classification.
   All four fields remain optional. Officers and Presidents can also use **Edit
@@ -86,7 +101,7 @@ The container must publish port 3000 to use the app from your host browser.
   an event; new and existing events default to Open. To reschedule, edit the
   date and choose Rescheduled. Statuses are manual, so past events do not
   automatically become Finished. Check-in is still available for every status,
-  including canceled, finished, and past events.
+  including canceled, finished, and past events, with the correct check-in code.
 - Event creation and editing use a dropdown of saved event types. Officers can
   use **Manage event types** on the Events page to add categories, edit names and
   descriptions, or delete unused categories. Renaming a category updates its label

@@ -181,8 +181,9 @@ separately approved release/configuration:
   attendee details, event editing, role changes, and check-in must require the
   appropriate login/role. `/role` must return 404.
 - Click **Sign in with Google**. Confirm it returns to the same app, creates one
-  Student profile, shows your name, and permits check-in with incomplete fields.
-  Repeat check-in to confirm the duplicate message.
+  Student profile, shows your name, and permits check-in with incomplete fields
+  using the event code shared by an officer. Repeat check-in to confirm the
+  already-checked-in message.
 - Sign out, sign in again, and confirm the same profile and attendance remain.
   No new account should be created.
 - On development, have an officer create an email-only Member profile for an
@@ -199,6 +200,11 @@ separately approved release/configuration:
 - After console promotion, confirm event/member/type management and **Add attendance
   for another person** work. Confirm changing your own role is blocked. Remove
   temporary access and verify the next request loses officer privileges.
+- On an event page, generate a check-in code as an Officer or President. Confirm
+  Students and Members cannot view or manage the saved code. Missing, wrong, and
+  other-event codes must not create attendance. Replace the code and verify that
+  the old code stops working, the new code works, and previous attendance remains.
+  Manual attendance additions and removals should still work without a code.
 - Sign out and verify officer pages and check-in are protected again. Google itself
   remains signed in; the next login still offers account selection.
 - With no Google credentials locally, boot the app and verify the unavailable

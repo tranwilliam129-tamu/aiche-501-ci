@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_22_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_29_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -34,6 +34,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_22_000000) do
   end
 
   create_table "events", force: :cascade do |t|
+    t.string "check_in_code", limit: 8
     t.datetime "created_at", null: false
     t.date "date"
     t.text "description"
@@ -42,7 +43,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_22_000000) do
     t.string "name"
     t.string "status", default: "open", null: false
     t.datetime "updated_at", null: false
+    t.index ["check_in_code"], name: "index_events_on_check_in_code", unique: true
     t.index ["event_type_id"], name: "index_events_on_event_type_id"
+    t.check_constraint "check_in_code IS NULL OR check_in_code::text ~ '^[A-Z0-9]{8}$'::text", name: "events_check_in_code_format"
     t.check_constraint "status::text = ANY (ARRAY['open'::character varying, 'rescheduled'::character varying, 'canceled'::character varying, 'finished'::character varying]::text[])", name: "events_status_allowed"
   end
 

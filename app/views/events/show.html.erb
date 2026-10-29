@@ -1,4 +1,7 @@
 <% content_for :title, "#{@event.name} | AIChE Attendance" %>
+<% content_for :head do %>
+  <meta name="turbo-cache-control" content="no-cache">
+<% end %>
 <%= link_to "Back to events", events_path %>
 <div class="page-heading heading-with-action">
   <div>
@@ -21,16 +24,26 @@
   </section>
   <section class="card" aria-labelledby="check-in-heading">
     <h2 id="check-in-heading">Check in</h2>
-    <% if current_user %>
-      <p>Record attendance for your signed-in account.</p>
+    <% if @checked_in %>
+      <p>You are already checked in to this event.</p>
+    <% elsif current_user && @event.check_in_code.present? %>
+      <p>Enter the code shared by an officer to record attendance for your signed-in account.</p>
       <%= form_with url: event_attendances_path(@event) do |form| %>
+        <div class="field">
+          <%= form.label :check_in_code, "Check-in code" %>
+          <%= form.text_field :check_in_code, required: true, maxlength: 32, autocomplete: "off", autocapitalize: "characters", spellcheck: false, aria: { describedby: "check-in-code-hint" } %>
+          <p id="check-in-code-hint" class="muted">8 letters and numbers. Uppercase and lowercase both work.</p>
+        </div>
         <%= form.submit "Check in", class: "button" %>
       <% end %>
+    <% elsif current_user %>
+      <p>Check-in is not available yet. Ask an officer to generate a code.</p>
     <% else %>
       <p>Sign in with Google to check in.</p>
     <% end %>
     <% if officer? %>
       <h3>Add attendance for another person</h3>
+      <p class="muted">Officers and Presidents can add attendance manually without a code.</p>
       <%= form_with url: event_manual_attendances_path(@event) do |form| %>
         <div class="field">
           <%= form.label :email, "Member email" %>
@@ -42,6 +55,18 @@
   </section>
 </div>
 <% if officer? %>
+  <section class="card section-space" aria-labelledby="check-in-code-heading">
+    <h2 id="check-in-code-heading">Event check-in code</h2>
+    <% if @event.check_in_code.present? %>
+      <p>Share this code with people attending this event. Only Officers and Presidents can view it here.</p>
+      <p class="check-in-code"><code><%= @event.check_in_code %></code></p>
+      <%= button_to "Generate new code", event_check_in_code_path(@event), method: :patch, class: "button button-secondary", form: { data: { turbo_confirm: "Replace this event's check-in code? The previous code will stop working. Existing attendance will be kept." } } %>
+      <p class="muted">Replacing the code stops the previous code from working. Existing attendance is kept.</p>
+    <% else %>
+      <p>Generate a code and share it with attendees so they can check in.</p>
+      <%= button_to "Generate check-in code", event_check_in_code_path(@event), class: "button" %>
+    <% end %>
+  </section>
   <section class="card section-space" aria-labelledby="attendance-heading">
     <h2 id="attendance-heading">Attendance (<%= @attendances.size %>)</h2>
     <% if @attendances.any? %>

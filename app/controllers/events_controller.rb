@@ -23,6 +23,8 @@ class EventsController < ApplicationController
   end
 
   def show
+    response.headers["Cache-Control"] = "no-store"
+    @checked_in = current_user && @event.attendances.exists?(member: current_user)
     @attendances = @event.attendances.includes(:member).order(:created_at) if officer?
   end
 

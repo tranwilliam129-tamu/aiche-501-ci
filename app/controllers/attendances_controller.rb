@@ -2,9 +2,20 @@ class AttendancesController < ApplicationController
   before_action :require_login
   before_action :require_officer, only: [ :manual, :destroy ]
   before_action :set_event
+  rate_limit to: 10, within: 1.minute, by: -> { current_user.id }, only: :create,
+    with: -> { redirect_to @event, alert: "Too many check-in attempts. Wait one minute and try again.", status: :see_other }
 
   def create
-    record_attendance(current_user)
+    # Serialize code verification with replacement so an old code cannot slip through.
+    @event.with_lock do
+      if @event.check_in_code.blank?
+        redirect_to @event, alert: "Check-in is not available yet. Ask an officer to generate a code.", status: :see_other
+      elsif !@event.valid_check_in_code?(params.permit(:check_in_code)[:check_in_code])
+        redirect_to @event, alert: "Enter the correct check-in code for this event. Ask an officer if you need it.", status: :see_other
+      else
+        record_attendance(current_user)
+      end
+    end
   end
 
   def manual
@@ -33,7 +44,7 @@ class AttendancesController < ApplicationController
 
   def record_attendance(member)
     attendance = @event.attendances.build(member: member)
-    if attendance.save
+    if Attendance.transaction(requires_new: true) { attendance.save }
       redirect_to @event, notice: "Check-in successful. Attendance recorded.", status: :see_other
     else
       redirect_to @event, alert: "This member is already checked in to this event.", status: :see_other
