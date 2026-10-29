@@ -27,7 +27,7 @@ RSpec.describe "Google sessions", type: :request do
     expect(response.body).to include("Signed in as New User", "Student", "Sign out")
     get members_path
     expect(response).to redirect_to(root_path)
-    post event_attendances_path(event), params: { check_in_code: event.generate_check_in_code! }
+    post event_attendances_path(event), params: { check_in_code: set_event_code }
     expect(event.attendances.find_by!(member: person)).to be_present
   end
 
@@ -40,7 +40,7 @@ RSpec.describe "Google sessions", type: :request do
     end.not_to change(Member, :count)
     expect(member.reload.attributes).to eq(original)
     expect(other_member.reload.google_uid).to be_nil
-    post event_attendances_path(event), params: { check_in_code: event.generate_check_in_code! }
+    post event_attendances_path(event), params: { check_in_code: set_event_code }
     expect(event.attendances.sole.member).to eq(member)
   end
 

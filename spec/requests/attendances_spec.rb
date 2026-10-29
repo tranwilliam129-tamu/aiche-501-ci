@@ -5,7 +5,7 @@ RSpec.describe "Attendance check-in", type: :request do
 
   before do
     sign_in(member)
-    event.generate_check_in_code!
+    set_event_code
   end
 
   it "checks in the signed-in member and ignores forged email and member IDs" do

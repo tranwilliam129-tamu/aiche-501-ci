@@ -31,13 +31,13 @@
       <%= form_with url: event_attendances_path(@event) do |form| %>
         <div class="field">
           <%= form.label :check_in_code, "Check-in code" %>
-          <%= form.text_field :check_in_code, required: true, maxlength: 32, autocomplete: "off", autocapitalize: "characters", spellcheck: false, aria: { describedby: "check-in-code-hint" } %>
-          <p id="check-in-code-hint" class="muted">8 letters and numbers. Uppercase and lowercase both work.</p>
+          <%= form.text_field :check_in_code, required: true, maxlength: 64, autocomplete: "off", autocapitalize: "characters", spellcheck: false, aria: { describedby: "check-in-code-hint" } %>
+          <p id="check-in-code-hint" class="muted">Use the code shared for this event. Uppercase and lowercase both work.</p>
         </div>
         <%= form.submit "Check in", class: "button" %>
       <% end %>
     <% elsif current_user %>
-      <p>Check-in is not available yet. Ask an officer to generate a code.</p>
+      <p>Check-in is not available yet. Ask an officer to set a code.</p>
     <% else %>
       <p>Sign in with Google to check in.</p>
     <% end %>
@@ -58,14 +58,20 @@
   <section class="card section-space" aria-labelledby="check-in-code-heading">
     <h2 id="check-in-code-heading">Event check-in code</h2>
     <% if @event.check_in_code.present? %>
-      <p>Share this code with people attending this event. Only Officers and Presidents can view it here.</p>
+      <p>Current code. Share it with people attending this event.</p>
       <p class="check-in-code"><code><%= @event.check_in_code %></code></p>
-      <%= button_to "Generate new code", event_check_in_code_path(@event), method: :patch, class: "button button-secondary", form: { data: { turbo_confirm: "Replace this event's check-in code? The previous code will stop working. Existing attendance will be kept." } } %>
-      <p class="muted">Replacing the code stops the previous code from working. Existing attendance is kept.</p>
     <% else %>
-      <p>Generate a code and share it with attendees so they can check in.</p>
-      <%= button_to "Generate check-in code", event_check_in_code_path(@event), class: "button" %>
+      <p>Set a code and share it with attendees so they can check in.</p>
     <% end %>
+    <%= form_with url: event_check_in_code_path(@event), method: :patch do |form| %>
+      <div class="field">
+        <%= form.label :check_in_code, "Check-in code for this event", for: "event_check_in_code" %>
+        <%= form.text_field :check_in_code, id: "event_check_in_code", value: @event.check_in_code, required: true, maxlength: 64, autocomplete: "off", autocapitalize: "characters", spellcheck: false, aria: { describedby: "event-code-hint" } %>
+        <p id="event-code-hint" class="muted">Choose 4–32 letters, numbers, or hyphens. Uppercase and lowercase both work. Each event needs a different code.</p>
+      </div>
+      <%= form.submit "Save check-in code", class: "button" %>
+    <% end %>
+    <p class="muted">Only Officers and Presidents can view or change this code. Saving a different code stops the previous code from working. Existing attendance is kept.</p>
   </section>
   <section class="card section-space" aria-labelledby="attendance-heading">
     <h2 id="attendance-heading">Attendance (<%= @attendances.size %>)</h2>

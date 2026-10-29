@@ -9,7 +9,7 @@ class AttendancesController < ApplicationController
     # Serialize code verification with replacement so an old code cannot slip through.
     @event.with_lock do
       if @event.check_in_code.blank?
-        redirect_to @event, alert: "Check-in is not available yet. Ask an officer to generate a code.", status: :see_other
+        redirect_to @event, alert: "Check-in is not available yet. Ask an officer to set a code.", status: :see_other
       elsif !@event.valid_check_in_code?(params.permit(:check_in_code)[:check_in_code])
         redirect_to @event, alert: "Enter the correct check-in code for this event. Ask an officer if you need it.", status: :see_other
       else
