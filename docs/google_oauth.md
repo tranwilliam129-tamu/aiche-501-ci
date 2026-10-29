@@ -200,7 +200,9 @@ separately approved release/configuration:
 - After console promotion, confirm event/member/type management and **Add attendance
   for another person** work. Confirm changing your own role is blocked. Remove
   temporary access and verify the next request loses officer privileges.
-- On an event page, generate a check-in code as an Officer or President. Confirm
+- On an event page, enter a code under **Event check-in code** and select **Save
+  check-in code** as an Officer or President. Refresh and confirm the saved code
+  remains visible and the self check-in form is now available. Confirm
   Students and Members cannot view or manage the saved code. Missing, wrong, and
   other-event codes must not create attendance. Replace the code and verify that
   the old code stops working, the new code works, and previous attendance remains.

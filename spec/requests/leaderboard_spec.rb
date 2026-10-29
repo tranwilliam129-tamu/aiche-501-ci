@@ -87,7 +87,7 @@ RSpec.describe "Attendance leaderboard", type: :request do
     expect(leaderboard_rows.map(&:last)).to all(eq(0))
 
     sign_in(member)
-    code = event.generate_check_in_code!
+    code = set_event_code
     post event_attendances_path(event), params: { check_in_code: code }
     post event_attendances_path(event), params: { check_in_code: code }
     expect(member.attendances.count).to eq(1)

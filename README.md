@@ -60,15 +60,17 @@ The container must publish port 3000 to use the app from your host browser.
   and attendance are preserved. Conflicting or untrusted links are rejected.
 - Signed-in users check in as themselves; submitted email/member IDs cannot change
   that identity. **Sign out** clears the app session, not the Google browser session.
-- Officers and Presidents use **Generate check-in code** on an event page to
-  create a random, unique 8-character code and share it with attendees. Only those
-  roles can view or manage the saved code. **Generate new code** replaces it
-  immediately without changing existing attendance. Repeating the initial generate
-  request preserves the current code.
+- Officers and Presidents enter their chosen code under **Event check-in code**
+  on an event page and select **Save check-in code**. Use 4–32 letters, numbers,
+  or hyphens; surrounding whitespace is ignored and codes are stored uppercase.
+  Each event needs a different code. Only those roles can view or manage the saved
+  code. Saving a different code replaces it immediately without changing existing
+  attendance. Blank, invalid, or already-used codes show an error and preserve
+  the previous code. Existing generated codes remain valid after migrating.
 - Self check-in requires the current code for that specific event, including for
   Officers and Presidents. Codes ignore letter case and surrounding whitespace.
   Missing, incorrect, malformed, other-event, and replaced codes are rejected.
-  Events without a code cannot accept self check-in until an officer generates one;
+  Events without a code cannot accept self check-in until an officer saves one;
   this also applies to existing events after migrating. Existing attendance is kept.
   Officer-only manual attendance additions and removals still work without a code.
   Duplicate check-ins remain protected by model validation and a database index.

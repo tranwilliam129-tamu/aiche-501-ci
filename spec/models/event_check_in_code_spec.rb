@@ -11,7 +11,7 @@ RSpec.describe "Event check-in code storage", type: :model do
   end
 
   it "rejects malformed saved codes in the model and database" do
-    [ "", "short", "abcd2345", "ABCD 234", "ABCD234\n" ].each do |code|
+    [ "", "ABC", "A" * 33, "ABCD 234", "ABCD!234" ].each do |code|
       event.check_in_code = code
       expect(event).not_to be_valid
       expect do
@@ -29,31 +29,28 @@ RSpec.describe "Event check-in code storage", type: :model do
     end.to raise_error(ActiveRecord::RecordNotUnique)
   end
 
-  it "skips a code already used by another event and the previous code when replacing" do
-    event.update!(check_in_code: "ABCD2345")
-    other_event.update!(check_in_code: "EFGH6789")
-    allow(SecureRandom).to receive(:alphanumeric).with(8).and_return("ABCD2345", "EFGH6789", "JKLM2345")
-
-    expect(event.generate_check_in_code!(replace: true)).to eq("JKLM2345")
-    expect(event.reload.check_in_code).to eq("JKLM2345")
+  it "normalizes chosen codes and accepts both numeric codes and longer workshop names" do
+    [ "2026", " Microsoft-2026 \n", "A" * 32 ].each do |code|
+      event.update!(check_in_code: code)
+      expect(event.reload.check_in_code).to eq(code.strip.upcase)
+      expect(event.valid_check_in_code?(code.downcase)).to be(true)
+    end
   end
 
-  it "retries a database collision without leaving the transaction unusable" do
-    other_event.update!(check_in_code: "ABCD2345")
-    allow(Event).to receive(:exists?).and_call_original
-    allow(Event).to receive(:exists?).with(check_in_code: "ABCD2345").and_return(false)
-    allow(SecureRandom).to receive(:alphanumeric).with(8).and_return("ABCD2345", "EFGH6789")
-
-    expect(event.generate_check_in_code!).to eq("EFGH6789")
-    expect(event.reload.check_in_code).to eq("EFGH6789")
+  it "rejects another event's code regardless of case while allowing an unchanged code" do
+    event.update!(check_in_code: "WORKSHOP26")
+    expect(event).to be_valid
+    other_event.check_in_code = "workshop26"
+    expect(other_event).not_to be_valid
+    expect(other_event.errors[:check_in_code]).to include("is already used by another event. Choose a different code")
   end
 
-  it "reloads stale event instances so repeated generation cannot replace a newly generated code" do
-    stale_event = Event.find(event.id)
-    code = event.generate_check_in_code!
-
-    expect(stale_event.generate_check_in_code!).to eq(code)
-    expect(event.reload.check_in_code).to eq(code)
+  it "requires canonical uppercase storage even when model normalization is bypassed" do
+    expect do
+      Event.transaction(requires_new: true) do
+        Event.connection.execute("UPDATE events SET check_in_code = 'workshop26' WHERE id = #{event.id}")
+      end
+    end.to raise_error(ActiveRecord::StatementInvalid)
   end
 
   it "filters codes from request logs" do
