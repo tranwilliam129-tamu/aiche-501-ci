@@ -327,21 +327,29 @@ https://aiche-501-prod-23b65f7d818e.herokuapp.com/
 2. Open the Heroku dashboard and select the appropriate application.
 3. Verify that the PostgreSQL add-on and required Config Vars are configured.
 4. Deploy the appropriate branch using the configured Heroku deployment method.
-5. Run any pending database migrations.
+5. Confirm the Heroku release phase completed its database migrations successfully.
 6. Verify that the application starts and that Google authentication, events, and attendance work correctly.
 
-After deployment, run migrations using the Heroku CLI.
+The checked-in `Procfile` runs `bundle exec rails db:migrate` during Heroku's
+release phase, before starting the new web release. This applies to Dev and
+Production, including pipeline promotions. A failed migration blocks the new
+release; inspect and resolve the error before retrying it.
+
+After deployment, verify migration status. Running `db:migrate` again is safe
+and normally does nothing when the release phase has already applied everything.
 
 **Development:**
 
 ```sh
-heroku run rails db:migrate --app aiche-501-dev
+heroku run --app aiche-501-dev -- bin/rails db:migrate
+heroku run --app aiche-501-dev -- bin/rails db:migrate:status:primary
 ```
 
 **Production:**
 
 ```sh
-heroku run rails db:migrate --app aiche-501-prod
+heroku run --app aiche-501-prod -- bin/rails db:migrate
+heroku run --app aiche-501-prod -- bin/rails db:migrate:status:primary
 ```
 
 To populate reference roles and event types when necessary:
@@ -351,6 +359,53 @@ heroku run rails db:seed --app aiche-501-dev
 ```
 
 Use the corresponding production application name when seeding production.
+
+### Solid Cache and check-in rate limiting
+
+Both Heroku apps use `RAILS_ENV=production`, including the app named Dev.
+Solid Cache stores the check-in rate-limit counters in `solid_cache_entries`
+in the existing Heroku Postgres database. It shares the primary Active Record
+connection pool; no separate cache database or add-on is required.
+
+Migration `20261030000000_create_solid_cache_entries` creates the table and its
+indexes through normal `db:migrate`. It accepts the table previously created
+manually on Dev, preserves its rows, and adds any missing indexes. An incompatible
+existing table stops migration for inspection instead of replacing data. The
+migration deliberately refuses database rollback so it cannot drop a table that
+may have existed before the migration. Rolling back application code can leave
+this additive table in place.
+
+`db/schema.rb` includes the cache table for new development and test databases.
+The old separate `db/cache_schema.rb` is no longer used. Queue and Cable settings
+are unchanged; this fix only provisions Solid Cache.
+
+For an existing local database, run these from the project directory (PowerShell
+or a shell with Ruby and Bundler available):
+
+```sh
+bundle exec rails db:migrate
+bundle exec rails db:migrate RAILS_ENV=test
+bundle exec rspec
+bundle exec rails test
+bundle exec rails test:system
+```
+
+Ensure the test commands point only to a disposable local test database. Rails
+test setup may rebuild that database. For a brand-new local installation, follow
+the database creation instructions above before migrating. Do not use `db:reset`,
+`db:drop`, or schema-loading commands to repair an existing populated database.
+No seed or data backfill is needed for this cache fix.
+
+Deploy the same commit through `dev`, `test`, and `main`; each Heroku app runs
+its own release migration against its own `DATABASE_URL`. A branch named `test`
+does not require `RAILS_ENV=test` on Heroku; that Rails environment is reserved
+for disposable automated-test databases. After deployment,
+verify a correct check-in code succeeds, an incorrect code is rejected, and the
+eleventh attempt within a minute is blocked. Existing attendance must remain.
+
+The member/event/attendance design diagram does not change. A diagram of every
+physical database table can include `solid_cache_entries` as an infrastructure
+table with no foreign keys to application records.
 
 ### Troubleshooting
 

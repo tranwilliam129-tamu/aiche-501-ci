@@ -142,8 +142,8 @@ RSpec.describe "Event check-in codes", type: :request do
   context "when checking in" do
     before { sign_in(member) }
 
-    it "limits repeated attempts per account and allows another attempt after one minute" do
-      cache = ActiveSupport::Cache::MemoryStore.new
+    it "limits attempts per account with Solid Cache and allows another attempt after one minute" do
+      cache = ActiveSupport::Cache.lookup_store(:solid_cache_store, namespace: "check-in-spec-#{SecureRandom.uuid}")
       allow(AttendancesController.cache_store).to receive(:increment) do |*args, **options|
         cache.increment(*args, **options)
       end

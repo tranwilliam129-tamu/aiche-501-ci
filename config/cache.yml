@@ -12,5 +12,6 @@ test:
   <<: *default
 
 production:
-  database: cache
+  # No database override: share ActiveRecord::Base's primary connection pool.
+  # The table is managed by db/migrate and included in db/schema.rb.
   <<: *default
