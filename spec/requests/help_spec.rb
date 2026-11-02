@@ -18,7 +18,7 @@ RSpec.describe "Website usage guide", type: :request do
       expect(response.parsed_body.at_css("#officer-guide-heading")).to be_nil
       expect(response.body).not_to include("Administration and Maintenance", "Deploy Branch", "Config Vars")
       expect(response.parsed_body.at_css("main a[href='#{events_path}']")).to be_present
-      [ members_path, event_types_path, summary_events_path ].each do |path|
+      [ members_path, event_types_path, summary_events_path, analytics_path ].each do |path|
         expect(response.parsed_body.css("a[href='#{path}']")).to be_empty
       end
       if role
@@ -44,7 +44,7 @@ RSpec.describe "Website usage guide", type: :request do
       expect(administration_guide.text).to include("Administration and Maintenance", "Deploy Branch", "Config Vars")
       expect(response.parsed_body.at_css("nav a[href='#{summary_events_path}']")).to be_present
       paths = officer_guide.css("a[href]").map { |link| link["href"] }.uniq
-      expect(paths).to contain_exactly(events_path, members_path, event_types_path, leaderboard_members_path)
+      expect(paths).to contain_exactly(events_path, members_path, event_types_path, leaderboard_members_path, analytics_path)
       paths.each do |path|
         get path
         expect(response).to have_http_status(:ok)

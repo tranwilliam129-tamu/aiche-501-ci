@@ -9,7 +9,12 @@
     <h1><%= @event.name.presence || "Untitled event" %></h1>
     <p><%= render "events/status", event: @event %></p>
   </div>
-  <%= link_to "Edit event", edit_event_path(@event), class: "button button-secondary" if officer? %>
+  <% if officer? %>
+    <div class="actions">
+      <%= link_to "Attendance summary", event_summary_path(@event), class: "button" %>
+      <%= link_to "Edit event", edit_event_path(@event), class: "button button-secondary" %>
+    </div>
+  <% end %>
 </div>
 <div class="card-grid">
   <section class="card">

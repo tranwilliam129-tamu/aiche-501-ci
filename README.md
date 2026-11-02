@@ -49,6 +49,10 @@ The application provides a centralized system for managing chapter participation
 
 ## Usage
 
+The **Attendance analytics** dashboard and individual event summaries are available to
+Officers and Presidents under **Reports**. See [Reports](#reports) for charts, filters,
+CSV exports, and counting rules.
+
 1. Open the application in a browser.
 2. Sign in with a Google account.
 3. Browse the Events page and select an event to view its details.
@@ -96,6 +100,49 @@ For additional instructions, select **How to use** in the navigation menu. This 
 - If no event types exist, the application links to category management before an event can be created.
 
 ### Reports
+
+**Attendance Analytics and Individual Event Summaries (A5T-24 / A5T-4)**
+
+Officers and Presidents can open **Reports → Attendance analytics** at `/analytics`.
+The dashboard includes check-ins, distinct attendees, event totals, average attendance,
+highest/lowest events (with ties), attendance trends, event comparisons, event-type totals,
+and classification/major breakdowns. Students, Members, other roles, and signed-out users
+cannot access either report or its CSV download, including through direct URLs.
+
+- Filter by this week, month, semester, year, or an inclusive custom range (up to ten years).
+  Event type, individual event, and literal event-name search combine with the date range.
+  Select **Apply filters** to update everything; **Reset filters** restores this semester.
+- Reporting dates use **America/Chicago** (College Station). Weeks run Monday–Sunday.
+  Semester windows are **spring January 1–May 31**, **summer June 1–July 31**, and
+  **fall August 1–December 31**. These stable reporting windows approximate academic
+  terms; they are not the university's exact instructional calendar.
+- Scope is based on the **event date**, not the time the check-in was entered. Canceled
+  and undated events are excluded. All other statuses, upcoming events, and events with
+  no attendance are included. Average attendance divides check-ins by all included events.
+  This intentionally differs from the existing Yearly Summary, which includes all statuses.
+- A person contributes at most one check-in per event. Someone attending three included
+  events contributes **three check-ins** and **one unique attendee**. Demographics count
+  distinct attendees in the filtered scope, including every role that actually attended.
+  Missing/blank classification or major becomes **Not provided**, included in percentages.
+  Profile information and roles reflect current values, since no historical snapshots exist.
+- Trends use daily intervals for up to 32 inclusive days, weekly intervals for up to 121,
+  and monthly intervals for longer ranges. Partial intervals are labeled with their actual
+  boundaries; zero-check-in intervals remain visible. Charts include readable numbers.
+- Select an event to open `/events/:id/summary`, also linked as **Attendance summary**
+  from the event details page. The report includes event details, counts and percentages,
+  attending Officers and Presidents, and an attendee table with name/email search,
+  classification/major/role filters, and sorting. These table filters do not change the
+  whole-event statistics. Returning to analytics preserves the dashboard filters.
+- Canceled and undated events still have individual reports for auditing, with a visible
+  explanation of their exclusion from dashboard totals. The existing check-in behavior is unchanged.
+- **Export event totals (CSV)** exports matching events and counts. **Export attendees (CSV)**
+  exports the current attendee-list filters and sort order, including UTC check-in times.
+  Downloads use the same permissions and neutralize spreadsheet formula prefixes.
+
+No new migrations, tables, gems, JavaScript packages, credentials, or environment variables
+are required. Reports use existing associations, SQL aggregation/subqueries, and HTML/CSS
+charts. The existing unique attendance index remains in place, and aggregates also count
+distinct attendees per event.
 
 **Attendance Leaderboard**
 
@@ -514,7 +561,6 @@ The application does not currently support:
 - Changing account email or Google identity
 - Event deletion
 - QR-code check-in
-- Advanced analytics
 - Financial management features
 
 Email-only member profiles are supported. Future authorized imports can upgrade Student profiles without replacing Google IDs or attendance history.

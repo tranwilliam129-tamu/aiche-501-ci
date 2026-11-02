@@ -68,6 +68,7 @@
         </article>
         <article class="card">
           <h3>View yearly totals</h3>
+          <p>For attendance charts and individual event reports, use <%= link_to "Attendance analytics", analytics_path %>.</p>
           <p>Open <%= link_to "Events", events_path %> and choose <strong>Yearly summary</strong>. Enter a year and select <strong>View summary</strong>.</p>
           <p>The total counts each event dated January 1 through December 31 of that year, including canceled and upcoming events. The events counted are listed below the total.</p>
         </article>
@@ -77,6 +78,14 @@
           <p>Choose <strong>Overall</strong> to see everyone, or filter to <strong>Officers</strong> (including the president), <strong>Members</strong>, or <strong>Students</strong>. People with no check-ins are included. Each view ranks people by all-time attendance, with equal totals sharing a rank. The selected view updates every 15 seconds while visible, including new check-ins and attendance corrections.</p>
         </article>
       </div>
+    </section>
+    <section class="card section-space" aria-labelledby="analytics-guide-heading">
+      <h2 id="analytics-guide-heading">Explore attendance analytics</h2>
+      <p>Open <strong>Reports → Attendance analytics</strong>. Choose a time period, optionally narrow by event type, event, or event name, then select <strong>Apply filters</strong>. <strong>Reset filters</strong> returns to this semester.</p>
+      <p><strong>Total attendance</strong> counts event check-ins; <strong>Unique attendees</strong> counts each person once across the selected events. Canceled events are excluded. Upcoming events and events with no check-ins are included in event totals and averages.</p>
+      <p>Semester reports use spring January–May, summer June–July, and fall August–December. Weeks start Monday, and custom dates include both endpoints. Dates follow Central Time in College Station.</p>
+      <p>Select an event in the report, or choose <strong>Attendance summary</strong> on an event page, to see demographics, attending Officers and Presidents, and a searchable attendee list. Attendee filters affect the list and its CSV export; the event's summary totals stay the same. Missing profile details appear as <strong>Not provided</strong>.</p>
+      <p>Use the CSV export buttons to download the filtered event totals or attendee list. Charts show exact counts as well as bars; demographic percentages count unique attendees using current profile information.</p>
     </section>
     <section class="section-space" aria-labelledby="administration-heading">
       <h2 id="administration-heading">Administration and Maintenance</h2>

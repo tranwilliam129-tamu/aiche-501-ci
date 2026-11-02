@@ -50,10 +50,11 @@
           <%= navigation_link "Events", events_path, active: (controller_name == "events" && action_name != "summary") || controller_name == "event_types" %>
           <% if officer? %>
             <%= navigation_link "Members", members_path, active: controller_name == "members" && action_name != "leaderboard" && !request.path.start_with?(profile_path) %>
-            <% reports_active = action_name == "leaderboard" || (controller_name == "events" && action_name == "summary") %>
+            <% reports_active = controller_name == "analytics" || action_name == "leaderboard" || (controller_name == "events" && action_name == "summary") %>
             <details class="nav-menu reports-menu <%= "nav-menu-active" if reports_active %>" name="site-menu">
               <summary>Reports</summary>
               <div class="nav-dropdown">
+                <%= navigation_link "Attendance analytics", analytics_path, active: controller_name == "analytics" %>
                 <%= navigation_link "Attendance leaderboard", leaderboard_members_path %>
                 <%= navigation_link "Yearly summary", summary_events_path %>
               </div>
