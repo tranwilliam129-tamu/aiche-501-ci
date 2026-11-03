@@ -22,7 +22,7 @@ RSpec.describe "Profile viewing and editing", type: :request do
     expect(response).to have_http_status(:ok)
     expect(response.body).to include("Complete your name, major, and classification")
     %w[first_name last_name major classification].each do |field|
-      expect(response.parsed_body.at_css("input[name='member[#{field}]']")["required"]).to be_present
+      expect(response.parsed_body.at_css("[name='member[#{field}]']")["required"]).to be_present
     end
 
     patch profile_path, params: { member: { first_name: "Taylor" } }
@@ -61,8 +61,9 @@ RSpec.describe "Profile viewing and editing", type: :request do
 
         expect(response).to have_http_status(:ok)
         person.attributes.slice("first_name", "last_name", "major", "classification").each do |field, value|
-          input = response.parsed_body.at_css("input[name='member[#{field}]']")
-          expect(input["value"]).to eq(value)
+          input = response.parsed_body.at_css("[name='member[#{field}]']")
+          actual_value = input.name == "select" ? input.at_css("option[selected]")["value"] : input["value"]
+          expect(actual_value).to eq(value)
           expect(input["required"]).to be_nil
         end
         expect(response.parsed_body.at_css("form[action='#{profile_path}'] input[name='_method']")["value"]).to eq("patch")

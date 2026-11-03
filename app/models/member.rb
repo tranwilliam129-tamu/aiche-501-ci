@@ -1,4 +1,15 @@
 class Member < ApplicationRecord
+  CLASSIFICATIONS = [
+    "Freshman",
+    "Sophomore",
+    "Junior",
+    "Senior",
+    "Graduate Student (Master's)",
+    "Graduate Student (Doctoral)",
+    "Non-Degree Seeking",
+    "Other / Prefer Not to Say"
+  ].freeze
+
   belongs_to :role
 
   # A member can attend many events through attendance records.
