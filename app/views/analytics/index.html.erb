@@ -1,0 +1,119 @@
+<% content_for :title, "Attendance Analytics | AIChE Attendance" %>
+<% content_for :head do %><meta name="turbo-cache-control" content="no-cache"><% end %>
+<div class="analytics-page">
+  <div class="page-heading heading-with-action">
+    <div>
+      <p class="eyebrow">Chapter insights</p>
+      <h1>Attendance analytics</h1>
+      <p class="muted">See participation at a glance, discover patterns, and explore each event.</p>
+    </div>
+    <%= link_to "Export event totals (CSV)", analytics_path(@filters.to_h.merge(format: :csv)), class: "button button-secondary", data: { turbo: false } %>
+  </div>
+
+  <section class="card report-filters" aria-labelledby="filters-heading">
+    <h2 id="filters-heading">Explore attendance</h2>
+    <%= form_with url: analytics_path, method: :get do |form| %>
+      <div class="report-filter-grid">
+        <div class="field">
+          <%= form.label :period, "Time period" %>
+          <%= form.select :period, AnalyticsFilters::PERIODS.map { |value, label| [ label, value ] }, selected: @filters.period %>
+        </div>
+        <div class="field">
+          <%= form.label :start_date, "Custom start date" %>
+          <%= form.date_field :start_date, value: @filters.start_date, min: "0001-01-01", max: "9999-12-31", aria: { describedby: "custom-date-hint" } %>
+        </div>
+        <div class="field">
+          <%= form.label :end_date, "Custom end date" %>
+          <%= form.date_field :end_date, value: @filters.end_date, min: "0001-01-01", max: "9999-12-31", aria: { describedby: "custom-date-hint" } %>
+        </div>
+        <div class="field">
+          <%= form.label :event_type_id, "Event type" %>
+          <%= form.select :event_type_id, @event_types.map { |type| [ type.name, type.id ] }, include_blank: "All event types", selected: @filters.event_type_id %>
+        </div>
+        <div class="field">
+          <%= form.label :event_id, "Individual event" %>
+          <%= form.select :event_id, @event_options.map { |name, date, id| [ "#{name.presence || 'Untitled event'} · #{report_date(date)}", id ] }, include_blank: "All events", selected: @filters.event_id %>
+        </div>
+        <div class="field">
+          <%= form.label :search, "Search event names" %>
+          <%= form.search_field :search, value: @filters.search, maxlength: 200, placeholder: "e.g. Chapter meeting" %>
+        </div>
+      </div>
+      <div class="report-filter-footer">
+        <p id="custom-date-hint" class="muted">For custom dates, choose “Custom date range.” All filters work together.</p>
+        <div class="actions"><%= form.submit "Apply filters", class: "button" %><%= link_to "Reset filters", analytics_path %></div>
+      </div>
+    <% end %>
+    <details class="report-methodology">
+      <summary>How dates and totals work</summary>
+      <p>Reports use event dates and the current date in College Station (Central Time). Weeks run Monday–Sunday. Months and years use calendar boundaries. Semester reporting windows are spring January–May, summer June–July, and fall August–December; these are reporting windows, not exact class dates. Custom ranges include both dates and can span up to ten years.</p>
+      <p>Canceled and undated events are excluded. All other events in the selected range are included, even upcoming events and events with no check-ins. The average divides check-ins by every included event. A person counts once per event; someone attending three events contributes three check-ins and one unique attendee.</p>
+    </details>
+  </section>
+
+  <div class="report-scope">
+    <h2><%= report_date(@filters.start_date) %> – <%= report_date(@filters.end_date) %></h2>
+    <span class="report-scope-badge"><%= AnalyticsFilters::PERIODS[@filters.period] %></span>
+  </div>
+  <div class="report-stats">
+    <section class="card report-stat report-stat-primary"><h3>Total attendance</h3><p class="report-stat-number" id="total-attendance"><%= number_with_delimiter(@report.total_attendance) %></p><p>Event check-ins · people may repeat</p></section>
+    <section class="card report-stat"><h3>Unique attendees</h3><p class="report-stat-number" id="unique-attendees"><%= number_with_delimiter(@report.unique_attendees) %></p><p>Distinct people · counted once</p></section>
+    <section class="card report-stat"><h3>Total events</h3><p class="report-stat-number" id="analytics-total-events"><%= number_with_delimiter(@report.total_events) %></p><p>Includes events with zero check-ins</p></section>
+    <section class="card report-stat"><h3>Average attendance</h3><p class="report-stat-number" id="average-attendance"><%= number_with_precision(@report.average_attendance, precision: 1) %></p><p>Check-ins per included event</p></section>
+  </div>
+
+  <% if @report.events.empty? %>
+    <div class="card report-empty section-space"><h2>No events match these filters</h2><p>Try a wider date range, a different event type, or clear the event name search.</p><%= link_to "Return to this semester", analytics_path, class: "button button-secondary" %></div>
+  <% else %>
+    <% if @report.total_attendance.zero? %>
+      <p class="empty-state section-space">No check-ins recorded for these events yet. Event totals are shown below; attendance charts will fill in as people check in.</p>
+    <% else %>
+      <div class="report-highlights">
+        <% [ [ "Highest attendance", @report.highest_events ], [ "Lowest attendance", @report.lowest_events ] ].each do |label, events| %>
+          <div><span class="muted"><%= label %></span><strong><%= link_to report_event_name(events.first), event_summary_path(events.first, dashboard: @filters.to_h) %></strong><span><%= pluralize(events.first.attendee_count, "check-in") %><%= " · #{events.size} events tied" if events.size > 1 %></span></div>
+        <% end %>
+      </div>
+    <% end %>
+
+    <section class="card report-chart section-space" aria-labelledby="trend-heading">
+      <div class="heading-with-action"><div><p class="eyebrow">Participation over time</p><h2 id="trend-heading">Attendance trend</h2></div><span class="report-key">Event check-ins</span></div>
+      <p class="muted">Check-ins grouped by event date. Intervals with no check-ins are shown as zero.</p>
+      <% trend = @report.trend(@filters.start_date, @filters.end_date) %>
+      <% maximum = trend.map { |row| row[:count] }.max.to_i %>
+      <div class="report-trend-scroll" tabindex="0" role="region" aria-label="Attendance trend; scroll horizontally for more dates">
+        <ol class="report-trend">
+          <% trend.each do |row| %>
+            <li tabindex="0" title="<%= row[:label] %>: <%= row[:count] %> check-ins">
+              <div class="report-trend-column"><strong><%= number_with_delimiter(row[:count]) %></strong><span style="height: <%= maximum.zero? ? 0 : row[:count].fdiv(maximum) * 150 %>px" aria-hidden="true"></span></div>
+              <span class="report-trend-label"><%= row[:label] %></span>
+              <span class="report-tooltip" aria-hidden="true"><%= row[:label] %><br><%= pluralize(row[:count], "check-in") %></span>
+            </li>
+          <% end %>
+        </ol>
+      </div>
+    </section>
+
+    <div class="report-grid section-space">
+      <section class="card report-chart" aria-labelledby="by-event-heading">
+        <p class="eyebrow">Compare events</p><h2 id="by-event-heading">Attendance by event</h2><p class="muted">Check-ins per event · Select an event to explore</p>
+        <%= render "bars", rows: @report.events.sort_by { |event| [ -event.attendee_count, event.date, event.id ] }.map { |event| { label: "#{report_event_name(event)} · #{report_date(event.date)}", count: event.attendee_count, path: event_summary_path(event, dashboard: @filters.to_h) } }, label: "Attendance by event", unit: "check-ins" %>
+      </section>
+      <section class="card report-chart" aria-labelledby="by-type-heading">
+        <p class="eyebrow">Explore activities</p><h2 id="by-type-heading">Attendance by event type</h2><p class="muted">Total check-ins across each type of event</p>
+        <%= render "bars", rows: @report.event_types, label: "Attendance by event type", unit: "check-ins" %>
+      </section>
+    </div>
+    <%= render "demographics", report: @report %>
+
+    <section class="card section-space" aria-labelledby="event-results-heading">
+      <h2 id="event-results-heading">Events in this report</h2>
+      <p class="muted">Open an event summary for its attendee list, demographics, and officer participation.</p>
+      <div class="table-scroll" role="region" aria-label="Event results" tabindex="0">
+        <table class="report-table" id="analytics-events"><caption><%= pluralize(@report.total_events, "event") %> · <%= pluralize(@report.total_attendance, "check-in") %> · Canceled events excluded</caption>
+          <thead><tr><th scope="col">Event</th><th scope="col">Date</th><th scope="col">Type</th><th scope="col">Status</th><th scope="col" class="report-numeric">Check-ins</th></tr></thead>
+          <tbody><% @report.events.reverse_each do |event| %><tr><th scope="row"><%= link_to report_event_name(event), event_summary_path(event, dashboard: @filters.to_h) %></th><td><%= report_date(event.date) %></td><td><%= event.event_type.name %></td><td><%= render "events/status", event: event %></td><td class="report-numeric"><%= number_with_delimiter(event.attendee_count) %></td></tr><% end %></tbody>
+        </table>
+      </div>
+    </section>
+  <% end %>
+</div>

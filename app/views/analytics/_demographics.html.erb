@@ -1,0 +1,11 @@
+<div class="report-grid section-space">
+  <% [ [ :classification, "Classification" ], [ :major, "Major" ] ].each do |field, title| %>
+    <section class="card report-chart" aria-labelledby="<%= field %>-heading">
+      <p class="eyebrow">Who attended</p>
+      <h2 id="<%= field %>-heading"><%= title %> breakdown</h2>
+      <p class="muted"><%= pluralize(report.unique_attendees, "unique attendee") %> · Counts and share of attendees</p>
+      <%= render "analytics/bars", rows: report.breakdown(field), label: "#{title} breakdown", unit: "unique attendees" %>
+    </section>
+  <% end %>
+</div>
+<p class="report-footnote">Each person is counted once in each breakdown. “Not provided” includes missing or blank profile details. Classification, major, and role reflect current profiles.</p>

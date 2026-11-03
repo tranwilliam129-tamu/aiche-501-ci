@@ -11,6 +11,8 @@ Rails.application.routes.draw do
 
   root "home#index"
   get "help", to: "help#show", as: :help
+  get "analytics", to: "analytics#index", as: :analytics
+  get "events/:id/summary", to: "analytics#show", as: :event_summary
   post "/auth/google_oauth2", to: "sessions#unavailable", as: :google_sign_in
   get "/auth/google_oauth2/callback", to: "sessions#create", as: :google_callback
   get "/auth/failure", to: "sessions#failure", as: :authentication_failure

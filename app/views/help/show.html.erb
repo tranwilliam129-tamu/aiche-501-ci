@@ -37,29 +37,29 @@
         <p>Check the date and status before attending: events may be Open, Rescheduled, Canceled, or Finished.</p>
       </article>
       <% if current_user %>
-      <article class="card">
-        <h3>Check in to an event</h3>
-        <ol>
-          <li>Confirm the account menu shows your own account.</li>
-          <li>Open <%= link_to "Events", events_path %> and select an event to see its date, location, and status.</li>
-          <li>Enter the event's <strong>Check-in code</strong> shared by an officer, select <strong>Check in</strong>, and look for the confirmation message. Uppercase and lowercase both work.</li>
-        </ol>
-        <p>Check-in records attendance for your signed-in account. An already-checked-in message means your attendance is already recorded for that event.</p>
-        <p>If check-in is not available or your code is rejected, ask an officer for the current code for that event.</p>
-        <p>If you see a message about too many attempts, wait one minute before trying again.</p>
-      </article>
-      <article class="card" id="profile-guide">
-        <h3>Your profile and account</h3>
-        <ol>
-          <li>Open your account menu at the top right and choose <%= link_to "My profile", profile_path %> to see your information and attendance history, including event dates and check-in times in UTC.</li>
-          <li>Choose <strong>Edit profile</strong> to update your name and select your major and classification from the dropdowns.</li>
-          <li>Choose <strong>Save profile</strong>. Email and role are not editable in this form.</li>
-        </ol>
-        <p>The major list includes engineering and other fields, General Engineering, General Studies, Undecided, and Other. Classification includes Freshman through Senior, master's and doctoral graduate students, Non-Degree Seeking, and Other / Prefer Not to Say.</p>
-        <p>Previously saved majors and classifications remain selectable, even if they differ from the standard options. These fields are optional unless you are prompted to complete your profile after enrollment.</p>
-        <p>If you registered through Google without an existing profile, your role starts as Student. Ask an officer if your membership role or attendance needs correcting.</p>
-        <p>Choose <strong>Sign out</strong> when you are done, especially on a shared computer.</p>
-      </article>
+        <article class="card">
+          <h3>Check in to an event</h3>
+          <ol>
+            <li>Confirm the account menu shows your own account.</li>
+            <li>Open <%= link_to "Events", events_path %> and select an event to see its date, location, and status.</li>
+            <li>Enter the event's <strong>Check-in code</strong> shared by an officer, select <strong>Check in</strong>, and look for the confirmation message. Uppercase and lowercase both work.</li>
+          </ol>
+          <p>Check-in records attendance for your signed-in account. An already-checked-in message means your attendance is already recorded for that event.</p>
+          <p>If check-in is not available or your code is rejected, ask an officer for the current code for that event.</p>
+          <p>If you see a message about too many attempts, wait one minute before trying again.</p>
+        </article>
+        <article class="card" id="profile-guide">
+          <h3>Your profile and account</h3>
+          <ol>
+            <li>Open your account menu at the top right and choose <%= link_to "My profile", profile_path %> to see your information and attendance history, including event dates and check-in times in UTC.</li>
+            <li>Choose <strong>Edit profile</strong> to update your name and select your major and classification from the dropdowns.</li>
+            <li>Choose <strong>Save profile</strong>. Email and role are not editable in this form.</li>
+          </ol>
+          <p>The major list includes engineering and other fields, General Engineering, General Studies, Undecided, and Other. Classification includes Freshman through Senior, master's and doctoral graduate students, Non-Degree Seeking, and Other / Prefer Not to Say.</p>
+          <p>Previously saved majors and classifications remain selectable, even if they differ from the standard options. These fields are optional unless you are prompted to complete your profile after enrollment.</p>
+          <p>If you registered through Google without an existing profile, your role starts as Student. Ask an officer if your membership role or attendance needs correcting.</p>
+          <p>Choose <strong>Sign out</strong> when you are done, especially on a shared computer.</p>
+        </article>
       <% end %>
     </div>
   </section>
@@ -107,6 +107,7 @@
         </article>
         <article class="card">
           <h3>View yearly totals</h3>
+          <p>For attendance charts and individual event reports, use <%= link_to "Attendance analytics", analytics_path %>.</p>
           <p>Open <strong>Reports</strong> or <%= link_to "Events", events_path %> and choose <%= link_to "Yearly summary", summary_events_path %>. Enter a year and select <strong>View summary</strong>.</p>
           <p>The total counts each event dated January 1 through December 31 of that year, including canceled and upcoming events. The events counted are listed below the total.</p>
           <p>This is a count of events, not attendees. For participation totals, use the attendance leaderboard or an individual event's attendance list.</p>
@@ -118,6 +119,7 @@
         </article>
       </div>
     </section>
+
     <% if current_role == "president" %>
       <section class="section-space" aria-labelledby="president-guide-heading">
         <h2 id="president-guide-heading">President tools</h2>
@@ -135,6 +137,16 @@
         </div>
       </section>
     <% end %>
+
+    <section class="card section-space" aria-labelledby="analytics-guide-heading">
+      <h2 id="analytics-guide-heading">Explore attendance analytics</h2>
+      <p>Open <strong>Reports → Attendance analytics</strong>. Choose a time period, optionally narrow by event type, event, or event name, then select <strong>Apply filters</strong>. <strong>Reset filters</strong> returns to this semester.</p>
+      <p><strong>Total attendance</strong> counts event check-ins; <strong>Unique attendees</strong> counts each person once across the selected events. Canceled events are excluded. Upcoming events and events with no check-ins are included in event totals and averages.</p>
+      <p>Semester reports use spring January–May, summer June–July, and fall August–December. Weeks start Monday, and custom dates include both endpoints. Dates follow Central Time in College Station.</p>
+      <p>Select an event in the report, or choose <strong>Attendance summary</strong> on an event page, to see demographics, attending Officers and Presidents, and a searchable attendee list. Attendee filters affect the list and its CSV export; the event's summary totals stay the same. Missing profile details appear as <strong>Not provided</strong>.</p>
+      <p>Use the CSV export buttons to download the filtered event totals or attendee list. Charts show exact counts as well as bars; demographic percentages count unique attendees using current profile information.</p>
+    </section>
+
     <section class="section-space" aria-labelledby="administration-heading">
       <h2 id="administration-heading">Administration and Maintenance</h2>
       <p>Use this guide to train future officers. Technical maintainers can also use the maintenance steps below when they have access to the hosting and development services.</p>
