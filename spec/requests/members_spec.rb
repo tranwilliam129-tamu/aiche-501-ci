@@ -11,7 +11,7 @@ RSpec.describe "Member management", type: :request do
   context "as an officer" do
     before { sign_in_as("officer") }
 
-    it "shows the add form and a delete action with an attendance warning" do
+    it "[A5T-31][Sunny day] shows the add form with major and classification dropdowns and a delete action with an attendance warning" do
       member
       get members_path
 
@@ -170,7 +170,7 @@ RSpec.describe "Member management", type: :request do
   context "as the president" do
     before { sign_in_as("president") }
 
-    it "shows the multiple-member form with only the supported roles" do
+    it "[A5T-22][Sunny day] shows the multiple-member form with only the supported roles" do
       get members_path
       expect(response.parsed_body.at_css("a[href='#{bulk_new_members_path}']").text).to eq("Add Multiple members")
 
@@ -182,7 +182,7 @@ RSpec.describe "Member management", type: :request do
       expect(options).not_to include("president")
     end
 
-    it "creates one incomplete profile per new email and skips duplicates" do
+    it "[A5T-22][Rainy day] creates one incomplete profile per new email and skips duplicates" do
       existing_member = member
       expect do
         post bulk_create_members_path, params: {
@@ -202,7 +202,7 @@ RSpec.describe "Member management", type: :request do
       expect(response.body).to include("Added 1 member.", "Skipped 2 duplicate emails.")
     end
 
-    it "rejects invalid emails and president role without creating any profiles" do
+    it "[A5T-22][Rainy day] rejects invalid emails and president role without creating any profiles" do
       [ [ "valid@example.com, invalid-email", "member" ],
         [ "valid@example.com", "president" ] ].each do |emails, role_name|
         expect do
@@ -215,7 +215,7 @@ RSpec.describe "Member management", type: :request do
       end
     end
 
-    it "rejects an empty email list" do
+    it "[A5T-22][Rainy day] rejects an empty email list" do
       expect do
         post bulk_create_members_path, params: { emails: " ,  ", role_name: "member" }
       end.not_to change(Member, :count)
@@ -226,7 +226,7 @@ RSpec.describe "Member management", type: :request do
   end
 
   [ "officer", "member", "student" ].each do |role|
-    it "does not allow a #{role} to access bulk enrollment" do
+    it "[A5T-22][Rainy day] does not allow a #{role} to access bulk enrollment" do
       sign_in_as(role)
       get bulk_new_members_path
       expect(response).to redirect_to(root_path)

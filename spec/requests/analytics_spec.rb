@@ -11,7 +11,7 @@ RSpec.describe "Attendance analytics and individual event reports", type: :reque
   end
 
   %w[officer president].each do |role|
-    it "allows a #{role} to open every report and export through the existing navigation" do
+    it "[A5T-24][Sunny day] [A5T-4][Sunny day] allows a #{role} to open every report and export through the existing navigation" do
       sign_in_as(role)
       event.attendances.create!(member: member)
       report_paths.each do |path|
@@ -27,7 +27,7 @@ RSpec.describe "Attendance analytics and individual event reports", type: :reque
   end
 
   [ nil, "student", "member", "treasurer" ].each do |role|
-    it "denies #{role || 'anonymous visitors'} direct HTML and CSV requests even with a forged role" do
+    it "[A5T-24][Rainy day] [A5T-4][Rainy day] denies #{role || 'anonymous visitors'} direct HTML and CSV requests even with a forged role" do
       sign_in_as(role) if role
       event.attendances.create!(member: member)
       report_paths.each do |path|
@@ -41,7 +41,7 @@ RSpec.describe "Attendance analytics and individual event reports", type: :reque
     end
   end
 
-  it "revokes access to both reports and CSVs when a stored officer role changes" do
+  it "[A5T-24][Rainy day] [A5T-4][Rainy day] revokes access to both reports and CSVs when a stored officer role changes" do
     officer = sign_in_as("officer")
     get analytics_path
     expect(response).to have_http_status(:ok)
@@ -55,7 +55,7 @@ RSpec.describe "Attendance analytics and individual event reports", type: :reque
   context "as an officer" do
     before { sign_in_as("officer") }
 
-    it "renders the right totals, readable charts, and links to detailed reports" do
+    it "[A5T-24][Sunny day] renders the right totals, readable charts, and links to detailed reports" do
       event.attendances.create!(member: member)
       event.attendances.create!(member: other_member)
       other_event.attendances.create!(member: member)
@@ -73,7 +73,7 @@ RSpec.describe "Attendance analytics and individual event reports", type: :reque
       expect(response.parsed_body.at_css("main > .analytics-page > a")["href"]).to include("period=semester")
     end
 
-    it "applies all dashboard filters to statistics, demographics, charts, event rows, and export" do
+    it "[A5T-24][Sunny day] applies all dashboard filters to statistics, demographics, charts, event rows, and export" do
       event.attendances.create!(member: member)
       other_event.attendances.create!(member: other_member)
       filters = { period: "custom", start_date: "2026-11-01", end_date: "2026-11-01",
@@ -90,7 +90,7 @@ RSpec.describe "Attendance analytics and individual event reports", type: :reque
       expect(response.body).not_to include(other_event.name)
     end
 
-    it "shows helpful empty states with no events or with events but no check-ins" do
+    it "[A5T-24][Sunny day] [A5T-4][Sunny day] shows helpful empty states with no events or with events but no check-ins" do
       get analytics_path
       expect(response.body).to include("No events match these filters")
       expect(response.parsed_body.at_css("#average-attendance").text).to eq("0.0")
@@ -104,7 +104,7 @@ RSpec.describe "Attendance analytics and individual event reports", type: :reque
       expect(response.parsed_body.at_css("#event-attendee-total").text).to eq("0")
     end
 
-    it "includes canceled attendance only in its labeled event report" do
+    it "[A5T-24][Sunny day] [A5T-4][Sunny day] includes canceled attendance only in its labeled event report" do
       event.update!(status: "canceled")
       event.attendances.create!(member: member)
       get analytics_path
@@ -114,7 +114,7 @@ RSpec.describe "Attendance analytics and individual event reports", type: :reque
       expect(response.body).to include("This event is canceled.", "excluded from the analytics dashboard")
     end
 
-    it "shows event details, current demographics, and only the officers who actually attended" do
+    it "[A5T-4][Sunny day] shows event details, current demographics, and only the officers who actually attended" do
       president = Member.create!(email: "president@example.com", first_name: "Taylor", role: Role.find_or_create_by!(name: "president"))
       officer = Member.create!(email: "officer@example.com", first_name: "Jordan", role: Role.find_by!(name: "officer"))
       [ member, president, officer ].each { |person| event.attendances.create!(member: person) }
@@ -129,7 +129,7 @@ RSpec.describe "Attendance analytics and individual event reports", type: :reque
       expect(response.parsed_body.css("#event-attendees tbody tr").size).to eq(3)
     end
 
-    it "combines attendee filters and preserves whole-event statistics and dashboard return filters" do
+    it "[A5T-4][Sunny day] combines attendee filters and preserves whole-event statistics and dashboard return filters" do
       event.attendances.create!(member: member)
       event.attendances.create!(member: other_member)
       filters = { attendee_search: "alex.morgan", classification: "Junior", major: "Chemical Engineering", role: "member", sort: "name_desc",
@@ -146,7 +146,7 @@ RSpec.describe "Attendance analytics and individual event reports", type: :reque
       expect(response.body).not_to include(other_member.email)
     end
 
-    it "supports missing demographics, names, location, date, and descriptions in legacy events" do
+    it "[A5T-4][Sunny day] supports missing demographics, names, location, date, and descriptions in legacy events" do
       member.update!(classification: " ", major: nil, first_name: nil, last_name: nil)
       event.update_columns(date: nil, location: nil, description: nil, name: nil)
       event.attendances.create!(member: member)
@@ -156,7 +156,7 @@ RSpec.describe "Attendance analytics and individual event reports", type: :reque
       expect(response.parsed_body.css("#event-attendees tbody tr").size).to eq(1)
     end
 
-    it "sorts attendee names in both directions and shows no matches without losing event totals" do
+    it "[A5T-4][Sunny day] sorts attendee names in both directions and shows no matches without losing event totals" do
       event.attendances.create!(member: member)
       event.attendances.create!(member: other_member)
       get event_summary_path(event), params: { sort: "name_desc" }
@@ -170,7 +170,7 @@ RSpec.describe "Attendance analytics and individual event reports", type: :reque
 
     [ { period: [ "year" ] }, { event_id: "999999999999999999" }, { search: { value: "bad" } },
       { period: "custom", start_date: "bad", end_date: "2026-01-01" } ].each do |params|
-      it "recovers from invalid dashboard filters #{params.inspect}" do
+      it "[A5T-24][Rainy day] recovers from invalid dashboard filters #{params.inspect}" do
         get analytics_path, params: params
         expect(response).to redirect_to(analytics_path)
         follow_redirect!
@@ -179,19 +179,19 @@ RSpec.describe "Attendance analytics and individual event reports", type: :reque
       end
     end
 
-    it "recovers from malformed roster filters without an exception or unsafe query" do
+    it "[A5T-4][Rainy day] recovers from malformed roster filters without an exception or unsafe query" do
       [ { sort: "name; DROP TABLE members" }, { major: [ "Chemistry" ] }, { attendee_search: { bad: "value" } } ].each do |params|
         get event_summary_path(event), params: params
         expect(response).to redirect_to(event_summary_path(event))
       end
     end
 
-    it "returns 404 for an event that does not exist" do
+    it "[A5T-4][Rainy day] returns 404 for an event that does not exist" do
       get event_summary_path(id: 999999999)
       expect(response).to have_http_status(:not_found)
     end
 
-    it "escapes user content in HTML and neutralizes formulas in CSV while quoting commas and newlines" do
+    it "[A5T-4][Rainy day] escapes user content in HTML and neutralizes formulas in CSV while quoting commas and newlines" do
       event.update!(name: '=HYPERLINK("bad")')
       member.update!(first_name: "<script>alert(1)</script>", major: "Chemistry, \"Applied\"\nScience")
       event.attendances.create!(member: member)

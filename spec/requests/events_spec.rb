@@ -7,7 +7,7 @@ RSpec.describe "Officer event management", type: :request do
 
   before { sign_in_as("officer") }
 
-  it "[A5T-17][Sunny day] lists saved categories, selects the current type, and shows it on event pages" do
+  it "lists saved categories, selects the current type, and shows it on event pages" do
     service_type
     get edit_event_path(event)
 
@@ -24,7 +24,7 @@ RSpec.describe "Officer event management", type: :request do
     end
   end
 
-  it "[A5T-17][Sunny day] uses the chosen category without creating another type" do
+  it "uses the chosen category without creating another type" do
     type = event.event_type
 
     expect do
@@ -35,7 +35,7 @@ RSpec.describe "Officer event management", type: :request do
     expect(Event.order(:id).last.event_type).to eq(type)
   end
 
-  it "[A5T-17][Sunny day] changes category without renaming other events' shared type or losing attendance" do
+  it "changes category without renaming other events' shared type or losing attendance" do
     attendance = event.attendances.create!(member: member)
     shared_type = event.event_type
     other_event.update!(event_type: shared_type)
@@ -50,7 +50,7 @@ RSpec.describe "Officer event management", type: :request do
     expect(event.attendances).to contain_exactly(attendance)
   end
 
-  it "[A5T-17][Rainy day] preserves the selected category and other inputs on validation errors" do
+  it "preserves the selected category and other inputs on validation errors" do
     service_type
     expect do
       post events_path, params: { event: { name: "Incomplete", event_type_id: service_type.id } }
@@ -62,7 +62,7 @@ RSpec.describe "Officer event management", type: :request do
   end
 
   [ "", nil, -1, "invalid" ].each do |type_id|
-    it "[A5T-17][Rainy day] rejects an invalid category ID of #{type_id.inspect} without saving edits" do
+    it "rejects an invalid category ID of #{type_id.inspect} without saving edits" do
       original_attributes = event.attributes
       expect do
         patch event_path(event), params: { event: { name: "Invalid update", event_type_id: type_id } }
@@ -73,7 +73,7 @@ RSpec.describe "Officer event management", type: :request do
     end
   end
 
-  it "[A5T-17][Rainy day] does not create categories from the retired text parameter" do
+  it "does not create categories from the retired text parameter" do
     expect do
       post events_path, params: { event: { name: "Panel", date: Date.current,
         event_type: "Invented category", location: "Campus" } }
@@ -82,7 +82,7 @@ RSpec.describe "Officer event management", type: :request do
     expect(response).to have_http_status(:unprocessable_content)
   end
 
-  it "[A5T-17][Rainy day] explains how to add a category when no event types are available" do
+  it "explains how to add a category when no event types are available" do
     EventType.delete_all
     get new_event_path
 

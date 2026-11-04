@@ -12,7 +12,7 @@ RSpec.describe "Attendance leaderboard", type: :request do
   end
 
   %w[officer president].each do |role|
-    it "lets a #{role} see every member ranked by attendance, including zero totals" do
+    it "[A5T-21][Sunny day] lets a #{role} see every member ranked by attendance, including zero totals" do
       viewer = sign_in_as(role)
       member.attendances.create!(event: event)
       other_member.attendances.create!(event: event)
@@ -36,7 +36,7 @@ RSpec.describe "Attendance leaderboard", type: :request do
   end
 
   [ nil, "student", "member", "treasurer" ].each do |role|
-    it "blocks #{role || 'visitors'} from both the page and automatic refresh, even with a forged role" do
+    it "[A5T-21][Rainy day] blocks #{role || 'visitors'} from both the page and automatic refresh, even with a forged role" do
       sign_in_as(role) if role
       member.attendances.create!(event: event)
 
@@ -53,7 +53,7 @@ RSpec.describe "Attendance leaderboard", type: :request do
     end
   end
 
-  it "shares ranks for ties and keeps their order stable by name and ID" do
+  it "[A5T-21][Sunny day] shares ranks for ties and keeps their order stable by name and ID" do
     viewer = sign_in_as("officer")
     twin = Member.create!(first_name: member.first_name, last_name: member.last_name,
       email: "another-alex@example.com", role: member_role)
@@ -67,7 +67,7 @@ RSpec.describe "Attendance leaderboard", type: :request do
     ])
   end
 
-  it "shows every profile when nobody has checked in, using Google names and emails as fallbacks" do
+  it "[A5T-21][Sunny day] shows every profile when nobody has checked in, using Google names and emails as fallbacks" do
     sign_in_as("president")
     google_member = Member.create!(google_name: "Google Name", email: "google@example.com", role: member_role)
     email_member = Member.create!(email: "email-only@example.com", role: member_role)
@@ -80,7 +80,7 @@ RSpec.describe "Attendance leaderboard", type: :request do
     expect(response.parsed_body.at_css("main a[href='#{member_path(email_member)}']").text).to eq(email_member.email)
   end
 
-  it "reflects a member's own check-in on the next refresh and does not count duplicate check-ins" do
+  it "[A5T-21][Sunny day] reflects a member's own check-in on the next refresh and does not count duplicate check-ins" do
     viewer = sign_in_as("officer")
     member
     get leaderboard_members_path
@@ -99,7 +99,7 @@ RSpec.describe "Attendance leaderboard", type: :request do
     expect(response.parsed_body.at_css("turbo-frame#attendance-leaderboard")).to be_present
   end
 
-  it "reorders totals after manual attendance is added and removed" do
+  it "[A5T-21][Sunny day] reorders totals after manual attendance is added and removed" do
     sign_in_as("officer")
     member.attendances.create!(event: event)
     other_member
@@ -118,7 +118,7 @@ RSpec.describe "Attendance leaderboard", type: :request do
     expect(leaderboard_rows.find { |_, path, _| path == member_path(other_member) }.last).to eq(0)
   end
 
-  it "checks the stored role again when refreshing after access is revoked" do
+  it "[A5T-21][Rainy day] checks the stored role again when refreshing after access is revoked" do
     viewer = sign_in_as("officer")
     get leaderboard_members_path
     expect(response).to have_http_status(:ok)
@@ -132,7 +132,7 @@ RSpec.describe "Attendance leaderboard", type: :request do
     expect(response.parsed_body.at_css("#attendance-leaderboard")).to be_nil
   end
 
-  it "removes deleted members from the leaderboard" do
+  it "[A5T-21][Sunny day] removes deleted members from the leaderboard" do
     sign_in_as("president")
     member.attendances.create!(event: event)
     delete member_path(member)
@@ -161,7 +161,7 @@ RSpec.describe "Attendance leaderboard", type: :request do
       student.attendances.create!(event: event)
     end
 
-    it "defaults to Overall and offers all four views, including every stored role in Overall" do
+    it "[A5T-21][Sunny day] defaults to Overall and offers all four views, including every stored role in Overall" do
       custom_role = Member.create!(email: "treasurer@example.com", role: Role.find_or_create_by!(name: "treasurer"))
       get leaderboard_members_path
 
@@ -178,7 +178,7 @@ RSpec.describe "Attendance leaderboard", type: :request do
     end
 
     { "officer" => "Officers", "member" => "Members", "student" => "Students" }.each do |role, label|
-      it "shows only #{label.downcase} with ranks recalculated and preserves the filter for refreshes" do
+      it "[A5T-21][Sunny day] shows only #{label.downcase} with ranks recalculated and preserves the filter for refreshes" do
         expected_people = { "officer" => [ [ officer, 1 ], [ viewer, 0 ] ],
                             "member" => [ [ member, 2 ], [ other_member, 0 ] ],
                             "student" => [ [ student, 1 ] ] }.fetch(role)
@@ -201,7 +201,7 @@ RSpec.describe "Attendance leaderboard", type: :request do
       end
     end
 
-    it "refreshes filtered attendance totals and reflects role changes without including other roles" do
+    it "[A5T-21][Sunny day] refreshes filtered attendance totals and reflects role changes without including other roles" do
       get leaderboard_members_path(role: "student")
       refresh_url = response.parsed_body.at_css('[data-controller="leaderboard-refresh"]')["data-leaderboard-refresh-url-value"]
       post event_manual_attendances_path(other_event), params: { email: student.email }
@@ -217,7 +217,7 @@ RSpec.describe "Attendance leaderboard", type: :request do
       expect(response.body).to include("No people in this view yet.")
     end
 
-    it "shares ranks for ties within the selected role" do
+    it "[A5T-21][Sunny day] shares ranks for ties within the selected role" do
       other_member.attendances.create!(event: event)
       other_member.attendances.create!(event: other_event)
 
@@ -227,7 +227,7 @@ RSpec.describe "Attendance leaderboard", type: :request do
     end
 
     [ "unknown", [ "officer" ], { name: "officer" } ].each do |invalid_role|
-      it "falls back to Overall for unsupported or malformed role #{invalid_role.inspect}" do
+      it "[A5T-21][Rainy day] falls back to Overall for unsupported or malformed role #{invalid_role.inspect}" do
         get leaderboard_members_path, params: { role: invalid_role }
 
         expect(response).to have_http_status(:ok)
@@ -237,7 +237,7 @@ RSpec.describe "Attendance leaderboard", type: :request do
       end
     end
 
-    it "keeps every filtered view restricted to officers and presidents" do
+    it "[A5T-21][Rainy day] keeps every filtered view restricted to officers and presidents" do
       sign_in(student)
 
       %w[officer member student].each do |role|

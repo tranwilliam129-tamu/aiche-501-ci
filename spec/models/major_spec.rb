@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe Major, type: :model do
-  it "offers the engineering programs and broad alternatives without requiring seed data" do
+  it "[A5T-31][Sunny day] offers the engineering programs and broad alternatives without requiring seed data" do
     Major.delete_all
     names = Major.select_names
     expect(names).to include(
@@ -19,7 +19,7 @@ RSpec.describe Major, type: :model do
     expect(Major.count).to eq(0)
   end
 
-  it "retains custom catalog entries and avoids duplicate default names ignoring case" do
+  it "[A5T-31][Sunny day] retains custom catalog entries and avoids duplicate default names ignoring case" do
     Major.from_name("Polymer Science").save!
     Major.from_name("chemical engineering").save!
     names = Major.select_names

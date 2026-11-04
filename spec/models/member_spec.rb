@@ -35,7 +35,7 @@ RSpec.describe Member, type: :model do
     expect(member.events).to contain_exactly(event)
   end
 
-  it "[A5T-15][Rainy day] normalizes email and rejects duplicates" do
+  it "[A5T-22][Rainy day] normalizes email and rejects duplicates" do
     other_member.email = "  #{member.email.upcase}  "
 
     expect(other_member.email).to eq("alex.morgan@example.com")
@@ -43,14 +43,14 @@ RSpec.describe Member, type: :model do
     expect(other_member.errors[:email]).to include("has already been taken")
   end
 
-  it "[A5T-15][Sunny day] allows email-only profiles without placeholder information" do
+  it "[A5T-22][Sunny day] allows email-only profiles without placeholder information" do
     person = described_class.create!(email: "incomplete@example.com", role: member_role)
 
     expect(person).to have_attributes(first_name: nil, last_name: nil, major: nil, classification: nil)
     expect(person.full_name).to eq("")
   end
 
-  it "[A5T-15][Rainy day] requires a valid email" do
+  it "[A5T-22][Rainy day] requires a valid email" do
     member = described_class.new(email: "invalid")
 
     expect(member).not_to be_valid
@@ -58,7 +58,7 @@ RSpec.describe Member, type: :model do
     expect(member.errors.attribute_names).not_to include(:first_name, :last_name, :major, :classification)
   end
 
-  it "[A5T-15][Rainy day] enforces unique Google IDs in both validation and the database" do
+  it "enforces unique Google IDs in both validation and the database" do
     member.update!(google_uid: "google-123")
     other_member.google_uid = member.google_uid
     expect(other_member).not_to be_valid
@@ -67,7 +67,7 @@ RSpec.describe Member, type: :model do
     end.to raise_error(ActiveRecord::RecordNotUnique)
   end
 
-  it "[A5T-15][Rainy day] rejects unnormalized emails in writes that bypass validation" do
+  it "[A5T-22][Rainy day] rejects unnormalized emails in writes that bypass validation" do
     member
     expect do
       described_class.transaction(requires_new: true) do
