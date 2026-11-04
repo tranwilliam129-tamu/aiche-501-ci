@@ -24,8 +24,11 @@ RSpec.describe "Member management", type: :request do
       get new_member_path
 
       expect(response).to have_http_status(:ok)
-      %w[first_name last_name email major classification].each do |field|
+      %w[first_name last_name email].each do |field|
         expect(response.parsed_body.at_css("input[name='member[#{field}]']")).to be_present
+      end
+      %w[major classification].each do |field|
+        expect(response.parsed_body.at_css("select[name='member[#{field}]']")).to be_present
       end
     end
 

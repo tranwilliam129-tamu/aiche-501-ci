@@ -32,7 +32,7 @@ RSpec.describe "Major migration", type: :model do
     migration.suppress_messages { migration.migrate(:up) }
 
     majors = connection.select_values("SELECT name FROM majors")
-    expect(majors).to include(*Major::DEFAULT_NAMES, "Old Major", "Applied Physics")
+    expect(majors).to include(*CreateMajors::DEFAULT_NAMES, "Old Major", "Applied Physics")
     expect(majors.count { |name| name.casecmp?("old major") }).to eq(1)
     expect(connection.select_values("SELECT major FROM members ORDER BY id").take(3))
       .to eq([ "Old Major", "old major", "  Applied Physics  " ])
