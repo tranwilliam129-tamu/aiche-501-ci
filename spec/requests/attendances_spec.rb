@@ -8,7 +8,7 @@ RSpec.describe "Attendance check-in", type: :request do
     set_event_code
   end
 
-  it "checks in the signed-in member and ignores forged email and member IDs" do
+  it "[A5T-26][Rainy day] checks in the signed-in member and ignores forged email and member IDs" do
     other_member
     expect do
       post event_attendances_path(event), params: { check_in_code: event.check_in_code, email: other_member.email, member_id: other_member.id }
@@ -23,7 +23,7 @@ RSpec.describe "Attendance check-in", type: :request do
 
   %w[open rescheduled canceled finished].each do |status|
     [ 0, -1 ].each do |days_from_today|
-      it "still allows check-in for a #{status} event #{days_from_today.zero? ? 'today' : 'in the past'}" do
+      it "[A5T-26][Sunny day] still allows check-in for a #{status} event #{days_from_today.zero? ? 'today' : 'in the past'}" do
         event.update!(status: status, date: Date.current + days_from_today)
 
         get event_path(event)
@@ -42,7 +42,7 @@ RSpec.describe "Attendance check-in", type: :request do
     end
   end
 
-  it "does not create duplicate attendance" do
+  it "[A5T-26][Rainy day] does not create duplicate attendance" do
     event.attendances.create!(member: member)
     expect do
       post event_attendances_path(event), params: { check_in_code: event.check_in_code, email: member.email }

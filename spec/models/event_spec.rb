@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe Event, type: :model do
   include_context "sample records"
 
-  it "[A5T-17][Rainy day] requires an existing event type even when validation is bypassed" do
+  it "requires an existing event type even when validation is bypassed" do
     event
 
     expect do
@@ -14,7 +14,7 @@ RSpec.describe Event, type: :model do
     end.to raise_error(ActiveRecord::InvalidForeignKey)
   end
 
-  it "[A5T-17][Rainy day] does not save a new category when the event is invalid" do
+  it "does not save a new category when the event is invalid" do
     event.event_type = EventType.from_name("Unused category")
     event.name = nil
 

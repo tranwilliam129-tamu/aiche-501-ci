@@ -11,7 +11,7 @@ RSpec.describe "Profile dropdowns", type: :request do
     select_for(field).at_css("option[selected]")["value"]
   end
 
-  it "offers labeled, optional selects to a newly registered Google user without changing their identity" do
+  it "[A5T-18][Sunny day] [A5T-31][Sunny day] offers labeled, optional selects to a newly registered Google user without changing their identity" do
     OmniAuth.config.mock_auth[:google_oauth2] = google_auth
     post google_sign_in_path
     follow_redirect!
@@ -48,7 +48,7 @@ RSpec.describe "Profile dropdowns", type: :request do
 
   [ [ "Polymer Science", "Graduate" ], [ "chemical engineering", "junior" ],
     [ "  Applied Physics  ", " Class of 2027 " ] ].each do |major, classification|
-    it "round-trips legacy values #{major.inspect} and #{classification.inspect} without rewriting them" do
+    it "[A5T-18][Sunny day] [A5T-31][Sunny day] round-trips legacy values #{major.inspect} and #{classification.inspect} without rewriting them" do
       member.update!(major: major, classification: classification)
       attendance = member.attendances.create!(event: event)
       sign_in(member)
@@ -70,7 +70,7 @@ RSpec.describe "Profile dropdowns", type: :request do
   end
 
   %w[officer president].each do |role|
-    it "lets a #{role} create and edit a member using the same dropdowns" do
+    it "[A5T-31][Sunny day] lets a #{role} create and edit a member using the same dropdowns" do
       sign_in_as(role)
       get new_member_path
       expect(select_for(:major).css("option").map(&:text)).to include("Space Engineering", "Finance")
@@ -90,7 +90,7 @@ RSpec.describe "Profile dropdowns", type: :request do
     end
   end
 
-  it "preserves selected values after failed creation and failed profile completion" do
+  it "[A5T-18][Rainy day] [A5T-31][Rainy day] [A5T-22][Rainy day] preserves selected values after failed creation and failed profile completion" do
     sign_in_as("officer")
     post members_path, params: { member: { email: "invalid", major: "Business", classification: "Senior" } }
     expect(response).to have_http_status(:unprocessable_content)
@@ -106,7 +106,7 @@ RSpec.describe "Profile dropdowns", type: :request do
     expect(imported.reload).to have_attributes(major: nil, classification: nil, profile_completion_required: true)
   end
 
-  it "keeps dropdown selections after an existing profile fails validation" do
+  it "[A5T-18][Rainy day] [A5T-31][Rainy day] keeps dropdown selections after an existing profile fails validation" do
     sign_in(member)
     member.update_column(:email, "invalid")
     patch profile_path, params: { member: { major: "Accounting", classification: "Other / Prefer Not to Say" } }
@@ -116,7 +116,7 @@ RSpec.describe "Profile dropdowns", type: :request do
     expect(member.reload).to have_attributes(major: "Chemical Engineering", classification: "Junior")
   end
 
-  it "escapes legacy values in dropdowns" do
+  it "[A5T-18][Rainy day] [A5T-31][Rainy day] escapes legacy values in dropdowns" do
     member.update!(major: '<script>alert("major")</script>', classification: '<script>alert("class")</script>')
     sign_in(member)
     get edit_profile_path

@@ -31,7 +31,7 @@ RSpec.describe "Custom event check-in code migration", type: :model do
     connection.execute("INSERT INTO events (name, check_in_code) VALUES ('Existing event', 'ABCD2345'), ('No code yet', NULL)")
   end
 
-  it "preserves existing codes and supports rolling back while they still use the old format" do
+  it "[A5T-25][Sunny day] preserves existing codes and supports rolling back while they still use the old format" do
     original_events = connection.select_all("SELECT * FROM events ORDER BY id").to_a
     migration.suppress_messages { migration.migrate(:up) }
     expect(connection.select_all("SELECT * FROM events ORDER BY id").to_a).to eq(original_events)
@@ -43,7 +43,7 @@ RSpec.describe "Custom event check-in code migration", type: :model do
     expect(connection.columns(:events).find { |column| column.name == "check_in_code" }.limit).to eq(8)
   end
 
-  it "accepts custom codes and refuses to truncate or discard them on rollback" do
+  it "[A5T-25][Rainy day] accepts custom codes and refuses to truncate or discard them on rollback" do
     migration.suppress_messages { migration.migrate(:up) }
     connection.execute("UPDATE events SET check_in_code = 'MICROSOFT-2026' WHERE check_in_code IS NOT NULL")
     expect do

@@ -19,7 +19,7 @@ RSpec.describe "Event check-in code migration", type: :model do
     end
   end
 
-  it "preserves existing event details and attendance through migration and rollback" do
+  it "[A5T-25][Sunny day] preserves existing event details and attendance through migration and rollback" do
     connection.create_table(:events) do |t|
       t.string :name
       t.date :date

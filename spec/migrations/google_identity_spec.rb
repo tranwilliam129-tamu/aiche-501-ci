@@ -52,7 +52,7 @@ RSpec.describe "Google identity migration", type: :model do
     connection.select_all("SELECT * FROM #{connection.quote_table_name(table)} ORDER BY id").to_a
   end
 
-  it "[A5T-15][Sunny day] normalizes email while preserving profile data, roles, timestamps and attendance" do
+  it "normalizes email while preserving profile data, roles, timestamps and attendance" do
     original_member = rows("members").sole
     original_attendance = rows("attendances")
     migrate(:up)
@@ -66,7 +66,7 @@ RSpec.describe "Google identity migration", type: :model do
     expect(rows("attendances")).to eq(original_attendance)
   end
 
-  it "[A5T-15][Rainy day] stops on normalized email collisions before changing any data" do
+  it "stops on normalized email collisions before changing any data" do
     connection.execute <<~SQL
       INSERT INTO members (id, email, role_id, created_at, updated_at)
       VALUES (2, 'legacy@example.com', 8, '2026-09-01', '2026-09-02')
@@ -77,7 +77,7 @@ RSpec.describe "Google identity migration", type: :model do
     expect(connection.column_exists?(:members, :google_uid)).to be(false)
   end
 
-  it "[A5T-15][Sunny day] allows multiple unlinked profiles and keeps incomplete legacy records" do
+  it "allows multiple unlinked profiles and keeps incomplete legacy records" do
     connection.execute <<~SQL
       INSERT INTO members (id, email, role_id, created_at, updated_at)
       VALUES (2, NULL, 8, '2026-09-01', '2026-09-02'), (3, NULL, 8, '2026-09-01', '2026-09-02')

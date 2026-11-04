@@ -27,7 +27,7 @@ RSpec.describe "Major migration", type: :model do
     SQL
   end
 
-  it "creates defaults and backfills distinct legacy majors without changing member data" do
+  it "[A5T-31][Sunny day] creates defaults and backfills distinct legacy majors without changing member data" do
     migration = CreateMajors.new
     migration.suppress_messages { migration.migrate(:up) }
 

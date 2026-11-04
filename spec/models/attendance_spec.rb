@@ -13,7 +13,7 @@ RSpec.describe Attendance, type: :model do
     expect(association.macro).to eq(:belongs_to)
   end
 
-  it "rejects a second attendance for the same member and event" do
+  it "[A5T-26][Rainy day] rejects a second attendance for the same member and event" do
     described_class.create!(member: member, event: event)
     duplicate = described_class.new(member: member, event: event)
 
@@ -21,7 +21,7 @@ RSpec.describe Attendance, type: :model do
     expect(duplicate.errors[:member_id]).to include("has already checked in to this event")
   end
 
-  it "enforces uniqueness in the database even if validation is skipped" do
+  it "[A5T-26][Rainy day] enforces uniqueness in the database even if validation is skipped" do
     described_class.create!(member: member, event: event)
     duplicate = described_class.new(member: member, event: event)
 
@@ -30,14 +30,14 @@ RSpec.describe Attendance, type: :model do
     end.to raise_error(ActiveRecord::RecordNotUnique)
   end
 
-  it "allows different members at one event and the same member at another event" do
+  it "[A5T-26][Sunny day] allows different members at one event and the same member at another event" do
     described_class.create!(member: member, event: event)
 
     expect(described_class.new(member: other_member, event: event)).to be_valid
     expect(described_class.new(member: member, event: other_event)).to be_valid
   end
 
-  it "requires an existing member and event" do
+  it "[A5T-26][Rainy day] requires an existing member and event" do
     expect(described_class.new).not_to be_valid
   end
 end

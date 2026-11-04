@@ -4,7 +4,7 @@ RSpec.describe "Website usage guide", type: :request do
   include_context "sample records"
 
   [ nil, "student", "member", "treasurer" ].each do |role|
-    it "gives #{role || 'visitors'} the basic guide without officer instructions" do
+    it "[A5T-27][Rainy day] gives #{role || 'visitors'} the basic guide without officer instructions" do
       sign_in_as(role) if role
       get root_path
 
@@ -37,7 +37,7 @@ RSpec.describe "Website usage guide", type: :request do
   end
 
   %w[officer president].each do |role|
-    it "gives a #{role} the basics and management instructions with working tool links" do
+    it "[A5T-27][Sunny day] gives a #{role} the basics and management instructions with working tool links" do
       sign_in_as(role)
       get help_path
 
@@ -62,7 +62,7 @@ RSpec.describe "Website usage guide", type: :request do
     end
   end
 
-  it "shows bulk enrollment only to the president, with an accessible tool link" do
+  it "[A5T-27][Sunny day] shows bulk enrollment only to the president, with an accessible tool link" do
     sign_in_as("president")
     get help_path
 
@@ -73,7 +73,7 @@ RSpec.describe "Website usage guide", type: :request do
     expect(response).to have_http_status(:ok)
   end
 
-  it "keeps president instructions out of an officer's response, even with forged role parameters" do
+  it "[A5T-27][Rainy day] keeps president instructions out of an officer's response, even with forged role parameters" do
     sign_in_as("officer")
     get help_path, params: { role: "president", current_role: "president" }
 
@@ -84,7 +84,7 @@ RSpec.describe "Website usage guide", type: :request do
     expect(response).to redirect_to(root_path)
   end
 
-  it "does not cache role-specific help and revokes president instructions after demotion" do
+  it "[A5T-27][Rainy day] does not cache role-specific help and revokes president instructions after demotion" do
     person = sign_in_as("president")
     get help_path
     expect(response.headers["Cache-Control"]).to include("no-store")
@@ -98,7 +98,7 @@ RSpec.describe "Website usage guide", type: :request do
     expect(response.body).not_to include("Bulk member enrollment via email", bulk_new_members_path)
   end
 
-  it "updates the guide when the signed-in user's stored role changes" do
+  it "[A5T-27][Rainy day] updates the guide when the signed-in user's stored role changes" do
     person = sign_in_as("member")
     get help_path
     expect(response.parsed_body.at_css("#officer-guide-heading")).to be_nil
@@ -115,7 +115,7 @@ RSpec.describe "Website usage guide", type: :request do
     expect(response.parsed_body.at_css("#administration-heading")).to be_nil
   end
 
-  it "returns to the public guide after an officer signs out" do
+  it "[A5T-27][Sunny day] returns to the public guide after an officer signs out" do
     sign_in_as("officer")
     get help_path
     expect(response.parsed_body.at_css("#officer-guide-heading")).to be_present
@@ -130,7 +130,7 @@ RSpec.describe "Website usage guide", type: :request do
     expect(response.parsed_body.css("a[href='#{profile_path}']")).to be_empty
   end
 
-  it "keeps the basic guide available when Google login is unconfigured" do
+  it "[A5T-27][Rainy day] keeps the basic guide available when Google login is unconfigured" do
     allow(Rails.application.config.x).to receive(:google_login_enabled?).and_return(false) if false
     allow(Rails.application.config.x).to receive(:google_login_enabled).and_return(false)
 

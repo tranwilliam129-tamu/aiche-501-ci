@@ -26,7 +26,7 @@ RSpec.describe "Saving an event code across committed requests", type: :request 
     @new_roles.each(&:destroy!)
   end
 
-  it "commits the chosen code, updates the page after a Turbo form submission, and accepts that code for attendance" do
+  it "[A5T-25][Sunny day] commits the chosen code, updates the page after a Turbo form submission, and accepts that code for attendance" do
     expect(ActiveRecord::Base.connection.transaction_open?).to be(false)
     sign_in(@officer)
     code = "WORKSHOP-#{@event.id}"

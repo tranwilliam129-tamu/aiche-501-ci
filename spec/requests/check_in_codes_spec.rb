@@ -5,7 +5,7 @@ RSpec.describe "Event check-in codes", type: :request do
   include ActiveSupport::Testing::TimeHelpers
 
   %w[officer president].each do |role|
-    it "lets a #{role} save, view, and replace a chosen code without changing attendance" do
+    it "[A5T-25][Sunny day] lets a #{role} save, view, and replace a chosen code without changing attendance" do
       sign_in_as(role)
       attendance = event.attendances.create!(member: member)
       set_event_code(other_event, "CAREER26")
@@ -39,7 +39,7 @@ RSpec.describe "Event check-in codes", type: :request do
   end
 
   [ nil, "student", "member", "treasurer" ].each do |role|
-    it "prevents #{role || 'visitors'} from viewing or managing codes, even with a forged role" do
+    it "[A5T-25][Rainy day] prevents #{role || 'visitors'} from viewing or managing codes, even with a forged role" do
       sign_in_as(role) if role
       code = set_event_code
       [ root_path, events_path, event_path(event) ].each do |path|
@@ -57,7 +57,7 @@ RSpec.describe "Event check-in codes", type: :request do
     end
   end
 
-  it "checks the stored role again after officer access is revoked" do
+  it "[A5T-25][Rainy day] checks the stored role again after officer access is revoked" do
     officer = sign_in_as("officer")
     code = set_event_code
     get event_path(event)
@@ -71,7 +71,7 @@ RSpec.describe "Event check-in codes", type: :request do
     expect(event.reload.check_in_code).to eq(code)
   end
 
-  it "keeps code updates separate from event details and ignores forged fields when saving a code" do
+  it "[A5T-25][Rainy day] keeps code updates separate from event details and ignores forged fields when saving a code" do
     sign_in_as("officer")
     patch event_path(event), params: { event: { name: "Updated meeting", check_in_code: "FORGED12" } }
     expect(event.reload.check_in_code).to be_nil
@@ -86,7 +86,7 @@ RSpec.describe "Event check-in codes", type: :request do
   end
 
   [ nil, "", "   ", "abc", "A" * 33, "bad code", "bad!", [ "CODE1234" ], { value: "CODE1234" } ].each do |code|
-    it "rejects invalid officer input #{code.inspect.truncate(40)} without a false success message or changing the saved code" do
+    it "[A5T-25][Rainy day] rejects invalid officer input #{code.inspect.truncate(40)} without a false success message or changing the saved code" do
       sign_in_as("officer")
       saved_code = set_event_code
       [ event, other_event ].each do |record|
@@ -102,7 +102,7 @@ RSpec.describe "Event check-in codes", type: :request do
     end
   end
 
-  it "rejects a code used by another event without losing the current code" do
+  it "[A5T-25][Rainy day] rejects a code used by another event without losing the current code" do
     sign_in_as("officer")
     original_code = set_event_code
     set_event_code(other_event, "WORKSHOP2026")
@@ -113,7 +113,7 @@ RSpec.describe "Event check-in codes", type: :request do
     expect(response.body).not_to include("Check-in code saved")
   end
 
-  it "uses the normal CSRF protection when saving a code" do
+  it "[A5T-25][Rainy day] uses the normal CSRF protection when saving a code" do
     sign_in_as("officer")
     previous = ActionController::Base.allow_forgery_protection
     ActionController::Base.allow_forgery_protection = true
@@ -131,7 +131,7 @@ RSpec.describe "Event check-in codes", type: :request do
     ActionController::Base.allow_forgery_protection = previous
   end
 
-  it "requires login even when the submitted code is correct" do
+  it "[A5T-26][Rainy day] requires login even when the submitted code is correct" do
     code = set_event_code
     expect do
       post event_attendances_path(event), params: { check_in_code: code }
@@ -142,7 +142,7 @@ RSpec.describe "Event check-in codes", type: :request do
   context "when checking in" do
     before { sign_in(member) }
 
-    it "limits attempts per account with Solid Cache and allows another attempt after one minute" do
+    it "[A5T-26][Rainy day] limits attempts per account with Solid Cache and allows another attempt after one minute" do
       cache = ActiveSupport::Cache.lookup_store(:solid_cache_store, namespace: "check-in-spec-#{SecureRandom.uuid}")
       allow(AttendancesController.cache_store).to receive(:increment) do |*args, **options|
         cache.increment(*args, **options)
@@ -168,7 +168,7 @@ RSpec.describe "Event check-in codes", type: :request do
       end
     end
 
-    it "blocks self check-in until the event has a code, while preserving manual corrections" do
+    it "[A5T-26][Rainy day] blocks self check-in until the event has a code, while preserving manual corrections" do
       get event_path(event)
       expect(response.body).to include("Check-in is not available yet")
       expect(response.parsed_body.at_css("form[action='#{event_attendances_path(event)}']")).to be_nil
@@ -190,7 +190,7 @@ RSpec.describe "Event check-in codes", type: :request do
     end
 
     [ nil, "", "   ", "WRONG123", "A" * 1000, [ "CODE1234" ], { value: "CODE1234" } ].each do |code|
-      it "rejects #{code.nil? ? 'missing' : code.class == String && code.length > 32 ? 'oversized' : code.inspect} code input" do
+      it "[A5T-26][Rainy day] rejects #{code.nil? ? 'missing' : code.class == String && code.length > 32 ? 'oversized' : code.inspect} code input" do
         set_event_code
         expect do
           post event_attendances_path(event), params: { check_in_code: code }
@@ -202,7 +202,7 @@ RSpec.describe "Event check-in codes", type: :request do
       end
     end
 
-    it "accepts lowercase and surrounding whitespace, then shows attendance instead of the form" do
+    it "[A5T-26][Sunny day] accepts lowercase and surrounding whitespace, then shows attendance instead of the form" do
       event.update!(check_in_code: "ABCD2345")
       expect do
         post event_attendances_path(event), params: { check_in_code: "  abcd2345 \n" }
@@ -212,7 +212,7 @@ RSpec.describe "Event check-in codes", type: :request do
       expect(response.parsed_body.at_css("form[action='#{event_attendances_path(event)}']")).to be_nil
     end
 
-    it "rejects another event's code even if the event ID is forged in the request body" do
+    it "[A5T-26][Rainy day] rejects another event's code even if the event ID is forged in the request body" do
       set_event_code
       code = set_event_code(other_event, "WORKSHOP26")
       expect do
@@ -221,7 +221,7 @@ RSpec.describe "Event check-in codes", type: :request do
       expect(response).to redirect_to(event_path(event))
     end
 
-    it "rejects replaced codes and accepts the replacement without permitting another attendance" do
+    it "[A5T-26][Rainy day] rejects replaced codes and accepts the replacement without permitting another attendance" do
       old_code = set_event_code
       new_code = set_event_code(event, "WORKSHOP26")
       expect do
@@ -240,7 +240,7 @@ RSpec.describe "Event check-in codes", type: :request do
     end
 
     %w[student officer president].each do |role|
-      it "requires the correct code for a #{role}'s own check-in" do
+      it "[A5T-26][Rainy day] requires the correct code for a #{role}'s own check-in" do
         person = sign_in_as(role)
         code = set_event_code
         expect do
@@ -252,7 +252,7 @@ RSpec.describe "Event check-in codes", type: :request do
       end
     end
 
-    it "allows different attendees to reuse the code and allows check-in after an officer removes attendance" do
+    it "[A5T-26][Sunny day] allows different attendees to reuse the code and allows check-in after an officer removes attendance" do
       code = set_event_code
       post event_attendances_path(event), params: { check_in_code: code }
       sign_in(other_member)
