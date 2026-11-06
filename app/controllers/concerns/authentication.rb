@@ -3,6 +3,7 @@ module Authentication
 
   included do
     helper_method :current_user, :current_role, :officer?, :google_login_enabled?
+    before_action :require_profile_completion
   end
 
   private
@@ -29,6 +30,23 @@ module Authentication
     unless current_user
       redirect_to root_path, alert: "Sign in with Google to continue.", status: :see_other
     end
+  end
+
+  def require_president
+    require_login
+    unless performed? || current_role == "president"
+      redirect_to root_path, alert: "Only the president can import members.", status: :see_other
+    end
+  end
+
+  def require_profile_completion
+    return unless current_user&.profile_completion_required?
+    return if request.path == edit_profile_path
+    return if request.path == profile_path && request.patch?
+    return if request.path == sign_out_path && request.delete?
+
+    redirect_to edit_profile_path,
+      alert: "Complete your profile before continuing.", status: :see_other
   end
 
   def require_officer

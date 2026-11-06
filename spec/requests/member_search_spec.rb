@@ -14,7 +14,7 @@ RSpec.describe "Member directory name search", type: :request do
       other_member
     end
 
-    it "[A5T-7][Sunny day] offers a labeled GET search form" do
+    it "offers a labeled GET search form" do
       get members_path
 
       form = response.parsed_body.at_css("form[role='search']")
@@ -25,7 +25,7 @@ RSpec.describe "Member directory name search", type: :request do
     end
 
     [ "ale", "MORGAN", "Alex Morgan", "  morgan   aLeX  " ].each do |query|
-      it "[A5T-7][Sunny day] finds the matching profile for #{query.inspect}" do
+      it "finds the matching profile for #{query.inspect}" do
         get members_path, params: { q: query }
 
         expect(response).to have_http_status(:ok)
@@ -35,7 +35,7 @@ RSpec.describe "Member directory name search", type: :request do
       end
     end
 
-    it "[A5T-7][Sunny day] displays every match in directory order and links to the selected profile" do
+    it "displays every match in directory order and links to the selected profile" do
       second_match = Member.create!(first_name: "Alexandra", last_name: "Adams",
         email: "alexandra@example.com", role: member_role)
       get members_path, params: { q: "alex" }
@@ -50,7 +50,7 @@ RSpec.describe "Member directory name search", type: :request do
       expect(response.body).not_to include(member.email)
     end
 
-    it "[A5T-7][Rainy day] explains when no names match and offers a way to clear the search" do
+    it "explains when no names match and offers a way to clear the search" do
       get members_path, params: { q: "NobodyHere" }
 
       expect(response).to have_http_status(:ok)
@@ -64,7 +64,7 @@ RSpec.describe "Member directory name search", type: :request do
       expect(response.parsed_body.at_css("input[name='q']")["value"]).to be_blank
     end
 
-    it "[A5T-7][Sunny day] shows all members for an omitted or whitespace-only query" do
+    it "shows all members for an omitted or whitespace-only query" do
       [ nil, " \t\n " ].each do |query|
         get members_path, params: { q: query }
         expect(result_profile_paths).to include(member_path(member), member_path(other_member))
@@ -72,7 +72,7 @@ RSpec.describe "Member directory name search", type: :request do
       end
     end
 
-    it "[A5T-7][Sunny day] matches a Google display name only when the profile has no first or last name" do
+    it "matches a Google display name only when the profile has no first or last name" do
       [ { first_name: nil, last_name: "" }, { first_name: " \t", last_name: "\n " } ].each do |names|
         member.update!(names.merge(google_name: "Sam Rivera"))
         get members_path, params: { q: "rivera" }
@@ -87,7 +87,7 @@ RSpec.describe "Member directory name search", type: :request do
       expect(result_profile_paths).to eq([ member_path(member) ])
     end
 
-    it "[A5T-7][Rainy day] treats SQL wildcard characters as literal name characters" do
+    it "treats SQL wildcard characters as literal name characters" do
       member.update!(first_name: "Alex%_", last_name: "Morgan")
       [ "%", "_", "%_" ].each do |query|
         get members_path, params: { q: query }
@@ -95,7 +95,7 @@ RSpec.describe "Member directory name search", type: :request do
       end
     end
 
-    it "[A5T-7][Rainy day] handles apostrophes safely without interpreting search text as SQL" do
+    it "handles apostrophes safely without interpreting search text as SQL" do
       member.update!(last_name: "O'Connor")
       get members_path, params: { q: "o'conn" }
       expect(result_profile_paths).to eq([ member_path(member) ])
@@ -104,7 +104,7 @@ RSpec.describe "Member directory name search", type: :request do
       expect(result_profile_paths).to be_empty
     end
 
-    it "[A5T-7][Rainy day] escapes search text in the field and no-results message" do
+    it "escapes search text in the field and no-results message" do
       query = "<script>alert(1)</script>"
       get members_path, params: { q: query }
       expect(response).to have_http_status(:ok)
@@ -114,7 +114,7 @@ RSpec.describe "Member directory name search", type: :request do
     end
   end
 
-  it "[A5T-7][Sunny day] also permits Presidents to search" do
+  it "also permits Presidents to search" do
     sign_in_as("president")
     member
     get members_path, params: { q: "alex" }
@@ -123,7 +123,7 @@ RSpec.describe "Member directory name search", type: :request do
   end
 
   [ nil, "student", "member", "treasurer" ].each do |role|
-    it "[A5T-7][Rainy day] blocks directory searches by #{role || 'anonymous visitors'}" do
+    it "blocks directory searches by #{role || 'anonymous visitors'}" do
       sign_in_as(role) if role
       member
       get members_path, params: { q: "alex" }

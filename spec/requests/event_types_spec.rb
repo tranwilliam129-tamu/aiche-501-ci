@@ -6,7 +6,7 @@ RSpec.describe "Event type management", type: :request do
   context "as an officer" do
     before { sign_in_as("officer") }
 
-    it "[A5T-17][Sunny day] lists types with usage counts and disables deleting referenced types" do
+    it "lists types with usage counts and disables deleting referenced types" do
       type = event.event_type
       unused_type = EventType.create!(name: "Social", description: "Meet other students")
       get event_types_path
@@ -20,7 +20,7 @@ RSpec.describe "Event type management", type: :request do
       expect(unused_row.at_css('button')["disabled"]).to be_nil
     end
 
-    it "[A5T-17][Rainy day] offers a path to add the first event type" do
+    it "offers a path to add the first event type" do
       EventType.delete_all
       get event_types_path
 
@@ -28,7 +28,7 @@ RSpec.describe "Event type management", type: :request do
       expect(response.parsed_body.at_css("a[href='#{new_event_type_path}']")).to be_present
     end
 
-    it "[A5T-17][Sunny day] creates a category and makes it available on the event form" do
+    it "creates a category and makes it available on the event form" do
       get new_event_type_path
       expect(response).to have_http_status(:ok)
       expect do
@@ -42,7 +42,7 @@ RSpec.describe "Event type management", type: :request do
       expect(response.parsed_body.at_css("select[name='event[event_type_id]'] option[value='#{type.id}']").text).to eq("Social")
     end
 
-    it "[A5T-17][Rainy day] rejects duplicate names regardless of case and keeps submitted details" do
+    it "rejects duplicate names regardless of case and keeps submitted details" do
       event
       expect do
         post event_types_path, params: { event_type: { name: " meeting ", description: "Keep this text" } }
@@ -53,7 +53,7 @@ RSpec.describe "Event type management", type: :request do
       expect(response.parsed_body.at_css('textarea[name="event_type[description]"]').text).to eq("Keep this text")
     end
 
-    it "[A5T-17][Rainy day] returns a validation error if concurrent creation reaches the unique constraint" do
+    it "returns a validation error if concurrent creation reaches the unique constraint" do
       existing_type = event.event_type
       pending_type = EventType.new(name: existing_type.name.upcase)
       allow(EventType).to receive(:new).and_return(pending_type)
@@ -67,7 +67,7 @@ RSpec.describe "Event type management", type: :request do
       expect(response.body).to include("Name has already been taken")
     end
 
-    it "[A5T-17][Rainy day] rejects a blank name without creating a category" do
+    it "rejects a blank name without creating a category" do
       expect do
         post event_types_path, params: { event_type: { name: " " } }
       end.not_to change(EventType, :count)
@@ -76,7 +76,7 @@ RSpec.describe "Event type management", type: :request do
       expect(response.body).to include("Name can&#39;t be blank")
     end
 
-    it "[A5T-17][Sunny day] renames a used type without changing event identities or attendance" do
+    it "renames a used type without changing event identities or attendance" do
       type = event.event_type
       attendance = event.attendances.create!(member: member)
       original_event = event.attributes
@@ -93,7 +93,7 @@ RSpec.describe "Event type management", type: :request do
       expect(response.parsed_body.at_css(".eyebrow").text).to eq("Chapter Meeting")
     end
 
-    it "[A5T-17][Rainy day] rejects invalid edits without saving the accompanying description" do
+    it "rejects invalid edits without saving the accompanying description" do
       type = event.event_type
       original_attributes = type.attributes
       patch event_type_path(type), params: { event_type: { name: "", description: "Unsaved edit" } }
@@ -103,7 +103,7 @@ RSpec.describe "Event type management", type: :request do
       expect(response.parsed_body.at_css('textarea[name="event_type[description]"]').text).to eq("Unsaved edit")
     end
 
-    it "[A5T-17][Sunny day] deletes an unused type" do
+    it "deletes an unused type" do
       type = EventType.create!(name: "Unused type")
       expect { delete event_type_path(type) }.to change(EventType, :count).by(-1)
 
@@ -112,7 +112,7 @@ RSpec.describe "Event type management", type: :request do
       expect(response.body).to include("Event type deleted.")
     end
 
-    it "[A5T-17][Rainy day] blocks direct deletion of a referenced type and preserves its events" do
+    it "blocks direct deletion of a referenced type and preserves its events" do
       type = event.event_type
       expect { delete event_type_path(type) }.not_to change(EventType, :count)
 
@@ -127,7 +127,7 @@ RSpec.describe "Event type management", type: :request do
     context(role ? "as a #{role}" : "without signing in") do
       before { sign_in_as(role) if role }
 
-      it "[A5T-17][Rainy day] blocks every event-type management page" do
+      it "blocks every event-type management page" do
         type = event.event_type
         [ event_types_path, new_event_type_path, edit_event_type_path(type) ].each do |path|
           get path
@@ -135,7 +135,7 @@ RSpec.describe "Event type management", type: :request do
         end
       end
 
-      it "[A5T-17][Rainy day] blocks direct create, update, and delete requests" do
+      it "blocks direct create, update, and delete requests" do
         type = event.event_type
         original_attributes = type.attributes
         expect do

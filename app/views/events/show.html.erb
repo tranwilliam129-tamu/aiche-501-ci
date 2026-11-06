@@ -1,4 +1,7 @@
 <% content_for :title, "#{@event.name} | AIChE Attendance" %>
+<% content_for :head do %>
+  <meta name="turbo-cache-control" content="no-cache">
+<% end %>
 <%= link_to "Back to events", events_path %>
 <div class="page-heading heading-with-action">
   <div>
@@ -6,7 +9,12 @@
     <h1><%= @event.name.presence || "Untitled event" %></h1>
     <p><%= render "events/status", event: @event %></p>
   </div>
-  <%= link_to "Edit event", edit_event_path(@event), class: "button button-secondary" if officer? %>
+  <% if officer? %>
+    <div class="actions">
+      <%= link_to "Attendance summary", event_summary_path(@event), class: "button" %>
+      <%= link_to "Edit event", edit_event_path(@event), class: "button button-secondary" %>
+    </div>
+  <% end %>
 </div>
 <div class="card-grid">
   <section class="card">
@@ -21,16 +29,26 @@
   </section>
   <section class="card" aria-labelledby="check-in-heading">
     <h2 id="check-in-heading">Check in</h2>
-    <% if current_user %>
-      <p>Record attendance for your signed-in account.</p>
+    <% if @checked_in %>
+      <p>You are already checked in to this event.</p>
+    <% elsif current_user && @event.check_in_code.present? %>
+      <p>Enter the code shared by an officer to record attendance for your signed-in account.</p>
       <%= form_with url: event_attendances_path(@event) do |form| %>
+        <div class="field">
+          <%= form.label :check_in_code, "Check-in code" %>
+          <%= form.text_field :check_in_code, required: true, maxlength: 64, autocomplete: "off", autocapitalize: "characters", spellcheck: false, aria: { describedby: "check-in-code-hint" } %>
+          <p id="check-in-code-hint" class="muted">Use the code shared for this event. Uppercase and lowercase both work.</p>
+        </div>
         <%= form.submit "Check in", class: "button" %>
       <% end %>
+    <% elsif current_user %>
+      <p>Check-in is not available yet. Ask an officer to set a code.</p>
     <% else %>
       <p>Sign in with Google to check in.</p>
     <% end %>
     <% if officer? %>
       <h3>Add attendance for another person</h3>
+      <p class="muted">Officers and Presidents can add attendance manually without a code.</p>
       <%= form_with url: event_manual_attendances_path(@event) do |form| %>
         <div class="field">
           <%= form.label :email, "Member email" %>
@@ -42,6 +60,24 @@
   </section>
 </div>
 <% if officer? %>
+  <section class="card section-space" aria-labelledby="check-in-code-heading">
+    <h2 id="check-in-code-heading">Event check-in code</h2>
+    <% if @event.check_in_code.present? %>
+      <p>Current code. Share it with people attending this event.</p>
+      <p class="check-in-code"><code><%= @event.check_in_code %></code></p>
+    <% else %>
+      <p>Set a code and share it with attendees so they can check in.</p>
+    <% end %>
+    <%= form_with url: event_check_in_code_path(@event), method: :patch do |form| %>
+      <div class="field">
+        <%= form.label :check_in_code, "Check-in code for this event", for: "event_check_in_code" %>
+        <%= form.text_field :check_in_code, id: "event_check_in_code", value: @event.check_in_code, required: true, maxlength: 64, autocomplete: "off", autocapitalize: "characters", spellcheck: false, aria: { describedby: "event-code-hint" } %>
+        <p id="event-code-hint" class="muted">Choose 4–32 letters, numbers, or hyphens. Uppercase and lowercase both work. Each event needs a different code.</p>
+      </div>
+      <%= form.submit "Save check-in code", class: "button" %>
+    <% end %>
+    <p class="muted">Only Officers and Presidents can view or change this code. Saving a different code stops the previous code from working. Existing attendance is kept.</p>
+  </section>
   <section class="card section-space" aria-labelledby="attendance-heading">
     <h2 id="attendance-heading">Attendance (<%= @attendances.size %>)</h2>
     <% if @attendances.any? %>

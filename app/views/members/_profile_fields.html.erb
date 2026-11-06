@@ -1,16 +1,21 @@
+<% required_for_completion = @member == current_user && @member.profile_completion_required? %>
 <div class="field">
   <%= form.label :first_name %>
-  <%= form.text_field :first_name, autocomplete: "given-name" %>
+  <%= form.text_field :first_name, autocomplete: "given-name", required: required_for_completion %>
 </div>
 <div class="field">
   <%= form.label :last_name %>
-  <%= form.text_field :last_name, autocomplete: "family-name" %>
+  <%= form.text_field :last_name, autocomplete: "family-name", required: required_for_completion %>
 </div>
 <div class="field">
   <%= form.label :major %>
-  <%= form.text_field :major, placeholder: "Chemical Engineering" %>
+  <%= form.select :major, profile_select_options(Major.select_names, form.object.major),
+    { include_blank: "Select a major" }, { required: required_for_completion, aria: { describedby: "major-hint" } } %>
+  <p id="major-hint" class="muted">Choose your major, Undecided, or Other. A previously saved major remains available.</p>
 </div>
 <div class="field">
   <%= form.label :classification %>
-  <%= form.text_field :classification, placeholder: "Junior" %>
+  <%= form.select :classification, profile_select_options(Member::CLASSIFICATIONS, form.object.classification),
+    { include_blank: "Select a classification" }, { required: required_for_completion, aria: { describedby: "classification-hint" } } %>
+  <p id="classification-hint" class="muted">Choose your current level of study. A previously saved classification remains available.</p>
 </div>

@@ -1,17 +1,19 @@
 <% content_for :title, "How to Use | AIChE Attendance" %>
+<% content_for :head do %>
+  <meta name="turbo-cache-control" content="no-cache">
+<% end %>
 <div class="help-guide">
   <div class="page-heading">
     <p class="eyebrow">Website guide</p>
     <h1>How to use AIChE Attendance</h1>
     <% if officer? %>
-      <p>As an Officer or President, you can use the basics below and manage chapter events, members, and attendance.</p>
+      <p>As <%= current_role == "president" ? "President" : "an Officer" %>, you can use the basics below and manage chapter events, members, attendance, and reports.</p>
+    <% elsif current_user %>
+      <p>You can browse events, check in, and manage your own profile and attendance history.</p>
     <% else %>
-      <p>Students and Members can browse events, check in, and manage their own profile.</p>
-      <% unless current_user %>
-        <p>Sign in to see the guide for your account.</p>
-        <% unless google_login_enabled? %>
-          <p>Google login is currently unavailable. You can still browse events; check back later to sign in.</p>
-        <% end %>
+      <p>Browse events or sign in to see the guide for your account.</p>
+      <% unless google_login_enabled? %>
+        <p>Google login is currently unavailable. You can still browse events; check back later to sign in.</p>
       <% end %>
     <% end %>
   </div>
@@ -19,22 +21,46 @@
   <section aria-labelledby="basics-heading">
     <h2 id="basics-heading">The basics</h2>
     <div class="card-grid">
-      <article class="card">
-        <h3>Check in to an event</h3>
+      <article class="card" id="registration-guide">
+        <h3>Register or sign in with Google</h3>
         <ol>
-          <li>Choose <strong>Sign in with Google</strong> in the navigation. Use the same Google account each time.</li>
-          <li>Open <%= link_to "Events", events_path %> and select an event to see its date, location, and status.</li>
-          <li>Select <strong>Check in</strong> on the event page and look for the confirmation message.</li>
+          <li>Choose <strong>Sign in with Google</strong> in the navigation and use the same Google account each time.</li>
+          <li>Your first sign-in creates a Student account if you do not already have a profile. If an officer added you, use the Google account with that email to access your existing profile and assigned role.</li>
+          <li>If prompted to complete your profile, enter your first and last name and select your major and classification, then choose <strong>Complete profile</strong> to continue.</li>
         </ol>
-        <p>Check-in records attendance for your signed-in account. An already-checked-in message means your attendance is already recorded for that event.</p>
+        <p>There is no separate registration form or website password. For accounts that are not asked to complete a profile, these details are optional and can be added later.</p>
+        <p>If sign-in fails or is canceled, try again. Ask an officer for help if your existing account cannot be linked.</p>
       </article>
-      <article class="card">
-        <h3>Your profile and account</h3>
-        <p>Open <%= current_user ? link_to("My profile", profile_path) : tag.strong("My profile") %> to see your information and attendance history.</p>
-        <p>Choose <strong>Edit profile</strong> to update your name, major, or classification. These fields are optional. Email and role are not editable in this form.</p>
-        <p>New accounts start as Students. Ask an officer if your membership role or attendance needs correcting.</p>
-        <p>Choose <strong>Sign out</strong> when you are done, especially on a shared computer.</p>
+      <article class="card" id="browse-events-guide">
+        <h3>Browse events</h3>
+        <p>Open <%= link_to "Events", events_path %> and select an event to see its date, location, type, description, and status. You can browse without signing in.</p>
+        <p>Check the date and status before attending: events may be Open, Rescheduled, Canceled, or Finished.</p>
       </article>
+      <% if current_user %>
+        <article class="card">
+          <h3>Check in to an event</h3>
+          <ol>
+            <li>Confirm the account menu shows your own account.</li>
+            <li>Open <%= link_to "Events", events_path %> and select an event to see its date, location, and status.</li>
+            <li>Enter the event's <strong>Check-in code</strong> shared by an officer, select <strong>Check in</strong>, and look for the confirmation message. Uppercase and lowercase both work.</li>
+          </ol>
+          <p>Check-in records attendance for your signed-in account. An already-checked-in message means your attendance is already recorded for that event.</p>
+          <p>If check-in is not available or your code is rejected, ask an officer for the current code for that event.</p>
+          <p>If you see a message about too many attempts, wait one minute before trying again.</p>
+        </article>
+        <article class="card" id="profile-guide">
+          <h3>Your profile and account</h3>
+          <ol>
+            <li>Open your account menu at the top right and choose <%= link_to "My profile", profile_path %> to see your information and attendance history, including event dates and check-in times in UTC.</li>
+            <li>Choose <strong>Edit profile</strong> to update your name and select your major and classification from the dropdowns.</li>
+            <li>Choose <strong>Save profile</strong>. Email and role are not editable in this form.</li>
+          </ol>
+          <p>The major list includes engineering and other fields, General Engineering, General Studies, Undecided, and Other. Classification includes Freshman through Senior, master's and doctoral graduate students, Non-Degree Seeking, and Other / Prefer Not to Say.</p>
+          <p>Previously saved majors and classifications remain selectable, even if they differ from the standard options. These fields are optional unless you are prompted to complete your profile after enrollment.</p>
+          <p>If you registered through Google without an existing profile, your role starts as Student. Ask an officer if your membership role or attendance needs correcting.</p>
+          <p>Choose <strong>Sign out</strong> when you are done, especially on a shared computer.</p>
+        </article>
+      <% end %>
     </div>
   </section>
 
@@ -51,20 +77,135 @@
         <article class="card">
           <h3>Find and manage members</h3>
           <p>Open <%= link_to "Members", members_path %> and search by first or last name. Select a result to open the correct profile, or choose <strong>Clear search</strong> to show everyone.</p>
-          <p>Choose <strong>Add member</strong> to create a profile, or <strong>Edit profile</strong> on a person's page to update their information.</p>
+          <p>Choose <strong>Add member</strong>, enter an email, select a role, and save. Name, major, and classification are optional; new profiles default to Member. On an existing person's page, choose <strong>Edit profile</strong> to update their name, major, or classification.</p>
           <p>Use <strong>Change role</strong> on another person's profile to update their access. You cannot change your own role.</p>
           <p><strong>Delete</strong> in the directory removes that member and their attendance records after confirmation.</p>
+        </article>
+        <article class="card" id="event-summary-guide">
+          <h3>View an individual event's attendance</h3>
+          <ol>
+            <li>Open <%= link_to "Events", events_path %> and select the event.</li>
+            <li>Review <strong>Event details</strong> and the status at the top of the page.</li>
+            <li>Scroll to <strong>Attendance</strong>. The heading shows the total recorded attendees; the list shows their names, emails, and check-in times in UTC.</li>
+          </ol>
+          <p>Select a person's name to see their profile and attendance history. An empty list means no attendance has been recorded for this event.</p>
+        </article>
+        <article class="card" id="check-in-code-guide">
+          <h3>Set or replace an event check-in code</h3>
+          <ol>
+            <li>Open an event and find <strong>Event check-in code</strong>.</li>
+            <li>Choose a code of 4–32 letters, numbers, or hyphens. Each event needs a different code; uppercase and lowercase are treated the same.</li>
+            <li>Select <strong>Save check-in code</strong>, then share the saved code with attendees.</li>
+          </ol>
+          <p>Only Officers and Presidents can view or change the saved code here. Saving a different code replaces it immediately; the old code stops working and existing attendance is kept.</p>
         </article>
         <article class="card">
           <h3>Manage attendance</h3>
           <p>Open an event to see its attendance list and check-in times.</p>
-          <p>Under <strong>Add attendance for another person</strong>, enter the email of an existing profile and select <strong>Add attendance</strong>. Your own <strong>Check in</strong> button always records your attendance.</p>
+          <p>Under <strong>Add attendance for another person</strong>, enter the email of an existing profile and select <strong>Add attendance</strong>. This manual correction does not require a code. Your own <strong>Check in</strong> form requires the code and always records your attendance.</p>
           <p>Use <strong>Remove</strong> beside an attendance record to correct a mistaken check-in. You will be asked to confirm.</p>
         </article>
         <article class="card">
           <h3>View yearly totals</h3>
-          <p>Open <%= link_to "Events", events_path %> and choose <strong>Yearly summary</strong>. Enter a year and select <strong>View summary</strong>.</p>
+          <p>For attendance charts and individual event reports, use <%= link_to "Attendance analytics", analytics_path %>.</p>
+          <p>Open <strong>Reports</strong> or <%= link_to "Events", events_path %> and choose <%= link_to "Yearly summary", summary_events_path %>. Enter a year and select <strong>View summary</strong>.</p>
           <p>The total counts each event dated January 1 through December 31 of that year, including canceled and upcoming events. The events counted are listed below the total.</p>
+          <p>This is a count of events, not attendees. For participation totals, use the attendance leaderboard or an individual event's attendance list.</p>
+        </article>
+        <article class="card">
+          <h3>Track member participation</h3>
+          <p>Open <strong>Reports</strong> in the navigation and choose <%= link_to "Attendance leaderboard", leaderboard_members_path %>.</p>
+          <p>Choose <strong>Overall</strong> to see everyone, or filter to <strong>Officers</strong> (including the president), <strong>Members</strong>, or <strong>Students</strong>. People with no check-ins are included. Each view ranks people by all-time attendance, with equal totals sharing a rank. The selected view updates every 15 seconds while visible, including new check-ins and attendance corrections.</p>
+        </article>
+      </div>
+    </section>
+
+    <% if current_role == "president" %>
+      <section class="section-space" aria-labelledby="president-guide-heading">
+        <h2 id="president-guide-heading">President tools</h2>
+        <div class="card-grid">
+          <article class="card" id="bulk-enrollment-guide">
+            <h3>Bulk member enrollment via email</h3>
+            <ol>
+              <li>Open <%= link_to "Members", members_path %> and choose <%= link_to "Add Multiple members", bulk_new_members_path %>.</li>
+              <li>Paste email addresses separated by commas.</li>
+              <li>Select Student, Member, or Officer to assign that role to every new account, then choose <strong>Add members</strong>.</li>
+            </ol>
+            <p>The confirmation reports how many accounts were added and how many duplicate emails were skipped. Existing profiles and roles are kept. Invalid emails must be corrected before any accounts are added.</p>
+            <p>Newly enrolled people must sign in with the matching Google account and complete their first name, last name, major, and classification before using the rest of the application.</p>
+          </article>
+        </div>
+      </section>
+    <% end %>
+
+    <section class="card section-space" aria-labelledby="analytics-guide-heading">
+      <h2 id="analytics-guide-heading">Explore attendance analytics</h2>
+      <p>Open <strong>Reports → Attendance analytics</strong>. Choose a time period, optionally narrow by event type, event, or event name, then select <strong>Apply filters</strong>. <strong>Reset filters</strong> returns to this semester.</p>
+      <p><strong>Total attendance</strong> counts event check-ins; <strong>Unique attendees</strong> counts each person once across the selected events. Canceled events are excluded. Upcoming events and events with no check-ins are included in event totals and averages.</p>
+      <p>Semester reports use spring January–May, summer June–July, and fall August–December. Weeks start Monday, and custom dates include both endpoints. Dates follow Central Time in College Station.</p>
+      <p>Select an event in the report, or choose <strong>Attendance summary</strong> on an event page, to see demographics, attending Officers and Presidents, and a searchable attendee list. Attendee filters affect the list and its CSV export; the event's summary totals stay the same. Missing profile details appear as <strong>Not provided</strong>.</p>
+      <p>Use the CSV export buttons to download the filtered event totals or attendee list. Charts show exact counts as well as bars; demographic percentages count unique attendees using current profile information.</p>
+    </section>
+
+    <section class="section-space" aria-labelledby="administration-heading">
+      <h2 id="administration-heading">Administration and Maintenance</h2>
+      <p>Use this guide to train future officers. Technical maintainers can also use the maintenance steps below when they have access to the hosting and development services.</p>
+      <p>Access to GitHub, Heroku, and Google Cloud must be provided separately from your website role.</p>
+      <div class="card-grid">
+        <article class="card">
+          <h3>Training Future Administrators</h3>
+          <ul>
+            <li>Use this help page to teach event, member, and attendance management. Explain each account role and who should receive it.</li>
+            <li>Show the technical maintainer how to access GitHub, Heroku, and Google Cloud, publish updates, and troubleshoot common problems.</li>
+            <li>Have new administrators practice in the development application before changing the live website. Confirm they can complete the tasks independently and teach another administrator.</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Application Maintenance</h3>
+          <ol>
+            <li>Add and test changes on GitHub's <code>dev</code> branch. Create a pull request from <code>dev</code> to <code>test</code>, then, after testing, another from <code>test</code> to <code>main</code> for production.</li>
+            <li>In the production Heroku app, open <strong>Deploy</strong>, select <code>main</code>, and click <strong>Deploy Branch</strong>.</li>
+            <li>Wait for a successful deployment, then check Google sign-in, events, and attendance.</li>
+          </ol>
+          <p>To republish the current version, repeat the deployment steps. Changes to the database may also require database migrations.</p>
+        </article>
+        <article class="card">
+          <h3>Managing Application Settings</h3>
+          <ul>
+            <li>In Heroku, open <strong>Settings</strong> and find <strong>Config Vars</strong>. These hold settings such as Google sign-in credentials and the database connection.</li>
+            <li>Use the exact variable name required by the application and the value supplied by the related service. Change settings only when needed, then check the website.</li>
+            <li>Keep passwords, secret keys, and other private values out of GitHub, help pages, and shared screenshots.</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Maintaining Google Sign-In</h3>
+          <p>Working Google sign-in should not need routine changes.</p>
+          <ul>
+            <li>If the website address changes, update the authorized redirect URI in Google Cloud's OAuth settings to exactly match the website address followed by <code>/auth/google_oauth2/callback</code>.</li>
+            <li>If Google credentials change, update the matching Heroku Config Vars. Test signing in and signing out afterward.</li>
+            <li>From a signed-out session, test a failed or canceled sign-in. Confirm the user stays signed out, cannot access protected pages, and receives a clear message.</li>
+          </ul>
+          <p>Google sign-in identifies the user; their website role determines which features they can access.</p>
+        </article>
+        <article class="card">
+          <h3>Troubleshooting Common Problems</h3>
+          <ul>
+            <li><strong>Updates are not showing:</strong> Confirm the changes were merged into <code>main</code> and deployed successfully.</li>
+            <li><strong>Deployment failed:</strong> Review the failed deployment's build log in Heroku.</li>
+            <li><strong>Google sign-in is failing:</strong> Check the Google credentials and authorized redirect URI against the live application.</li>
+            <li><strong>A user cannot access officer features:</strong> Check their Google account and website role.</li>
+            <li><strong>The website is unavailable:</strong> Check the application and database status, billing, and error logs in Heroku.</li>
+          </ul>
+          <p>If the issue continues, record the error message and the steps that caused it for the administrator responsible for maintenance.</p>
+        </article>
+        <article class="card">
+          <h3>Routine Maintenance and Turnover</h3>
+          <ul>
+            <li>Keep hosting and database subscriptions active. Check that database backups are available before changes affecting stored data.</li>
+            <li>Review access when officers change, including access to external services, and remove access that is no longer needed.</li>
+            <li>Before turnover, add current application details, required setting names, and database update instructions to this guide, keeping secret values private.</li>
+            <li>Update the guide whenever the process changes, and keep a separate copy available in case the website is unavailable.</li>
+          </ul>
         </article>
       </div>
     </section>

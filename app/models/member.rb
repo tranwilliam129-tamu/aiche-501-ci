@@ -1,4 +1,15 @@
 class Member < ApplicationRecord
+  CLASSIFICATIONS = [
+    "Freshman",
+    "Sophomore",
+    "Junior",
+    "Senior",
+    "Graduate Student (Master's)",
+    "Graduate Student (Doctoral)",
+    "Non-Degree Seeking",
+    "Other / Prefer Not to Say"
+  ].freeze
+
   belongs_to :role
 
   # A member can attend many events through attendance records.
@@ -12,6 +23,13 @@ class Member < ApplicationRecord
   validates :email, format: { with: URI::MailTo::EMAIL_REGEXP }, uniqueness: true
   validates :google_uid, uniqueness: true, allow_nil: true
   validates :google_uid, format: { with: /\A\S+\z/ }, allow_nil: true
+
+  def self.attendance_leaderboard
+    left_joins(:attendances)
+      .select("members.*, COUNT(attendances.id) AS attendance_count")
+      .group("members.id")
+      .order(Arel.sql("COUNT(attendances.id) DESC"), :last_name, :first_name, :id)
+  end
 
   def self.search_by_name(query)
     # Match every word, in any order. Fall back to Google names only when the

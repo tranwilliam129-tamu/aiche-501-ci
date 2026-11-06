@@ -20,4 +20,9 @@ RSpec.shared_context "sample records" do
     Event.create!(name: "Career Workshop", date: Date.current + 7, event_type: EventType.from_name("Professional Development"),
       location: "Student Center", description: "Prepare for your next internship.")
   end
+
+  def set_event_code(record = event, code = "MEETING1")
+    record.update!(check_in_code: code)
+    record.check_in_code
+  end
 end

@@ -5,7 +5,12 @@
     <h1>Member directory</h1>
     <p>Select a member to view their information and attendance.</p>
   </div>
-  <%= link_to "Add member", new_member_path, class: "button" %>
+  <div class="actions">
+    <%= link_to "Add member", new_member_path, class: "button" %>
+    <% if current_role == "president" %>
+      <%= link_to "Add Multiple members", bulk_new_members_path, class: "button" %>
+    <% end %>
+  </div>
 </div>
 <%= form_with url: members_path, method: :get, class: "member-search", html: { role: "search" } do |form| %>
   <div class="field">

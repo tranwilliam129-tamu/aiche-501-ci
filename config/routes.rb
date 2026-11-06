@@ -11,17 +11,23 @@ Rails.application.routes.draw do
 
   root "home#index"
   get "help", to: "help#show", as: :help
+  get "analytics", to: "analytics#index", as: :analytics
+  get "events/:id/summary", to: "analytics#show", as: :event_summary
   post "/auth/google_oauth2", to: "sessions#unavailable", as: :google_sign_in
   get "/auth/google_oauth2/callback", to: "sessions#create", as: :google_callback
   get "/auth/failure", to: "sessions#failure", as: :authentication_failure
   delete "/sign_out", to: "sessions#destroy", as: :sign_out
   resource :profile, controller: "members", only: [ :show, :edit, :update ]
   resources :members, only: [ :index, :show, :new, :create, :edit, :update, :destroy ] do
+    get :leaderboard, on: :collection
     patch :update_role, on: :member
+    get :bulk_new, on: :collection
+    post :bulk_create, on: :collection
   end
   resources :event_types, except: :show
   resources :events, only: [ :index, :show, :new, :create, :edit, :update ] do
     get :summary, on: :collection
+    resource :check_in_code, only: [ :create, :update ]
     resources :attendances, only: [ :create, :destroy ]
     post "attendances/manual", to: "attendances#manual", as: :manual_attendances
   end
