@@ -24,24 +24,43 @@
 
   <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
-    <header class="site-header">
+    <header class="site-header" data-controller="navigation" data-action="click@window->navigation#dismiss keydown.esc@window->navigation#close turbo:before-cache@document->navigation#close">
       <div class="nav-container">
-        <%= link_to "AIChE Attendance", root_path, class: "brand" %>
-        <nav aria-label="Main navigation">
-          <%= link_to "Home", root_path %>
-          <%= link_to "Events", events_path %>
-          <%= link_to "How to use", help_path, class: "button button-help" %>
+        <div class="nav-topline">
+          <%= link_to "AIChE Attendance", root_path, class: "brand" %>
           <% if current_user %>
-            <%= link_to "My profile", profile_path %>
-            <%= link_to "Members", members_path if officer? %>
-            <span>Signed in as <%= current_user.full_name.presence || current_user.email %></span>
-            <span class="role-badge"><%= current_role.humanize %></span>
-            <%= button_to "Sign out", sign_out_path, method: :delete, class: "button" %>
+            <details class="nav-menu account-menu" name="site-menu">
+              <summary aria-label="Signed in as <%= current_user.full_name.presence || current_user.email %>">
+                <span class="account-name"><%= current_user.full_name.presence || current_user.email %></span>
+                <span class="role-badge"><%= current_role.humanize %></span>
+              </summary>
+              <div class="nav-dropdown">
+                <%= navigation_link "My profile", profile_path, active: controller_name == "members" && request.path.start_with?(profile_path) %>
+                <%= button_to "Sign out", sign_out_path, method: :delete, class: "nav-link" %>
+              </div>
+            </details>
           <% elsif google_login_enabled? %>
-            <%= button_to "Sign in with Google", google_sign_in_path, class: "button", data: { turbo: false } %>
+            <%= button_to "Sign in with Google", google_sign_in_path, class: "button nav-sign-in", data: { turbo: false } %>
           <% else %>
-            <span>Google login is unavailable.</span>
+            <span class="login-status">Google login is unavailable.</span>
           <% end %>
+        </div>
+        <nav class="main-navigation" aria-label="Main navigation">
+          <%= navigation_link "Home", root_path %>
+          <%= navigation_link "Events", events_path, active: (controller_name == "events" && action_name != "summary") || controller_name == "event_types" %>
+          <% if officer? %>
+            <%= navigation_link "Members", members_path, active: controller_name == "members" && action_name != "leaderboard" && !request.path.start_with?(profile_path) %>
+            <% reports_active = controller_name == "analytics" || action_name == "leaderboard" || (controller_name == "events" && action_name == "summary") %>
+            <details class="nav-menu reports-menu <%= "nav-menu-active" if reports_active %>" name="site-menu">
+              <summary>Reports</summary>
+              <div class="nav-dropdown">
+                <%= navigation_link "Attendance analytics", analytics_path, active: controller_name == "analytics" %>
+                <%= navigation_link "Attendance leaderboard", leaderboard_members_path %>
+                <%= navigation_link "Yearly summary", summary_events_path %>
+              </div>
+            </details>
+          <% end %>
+          <%= navigation_link "How to use", help_path %>
         </nav>
       </div>
     </header>

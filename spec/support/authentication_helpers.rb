@@ -14,7 +14,8 @@ module AuthenticationHelpers
     OmniAuth.config.mock_auth[:google_oauth2] = google_auth(uid: person.google_uid, email: person.email)
     post google_sign_in_path
     follow_redirect!
-    expect(response).to redirect_to(root_path)
+    destination = person.profile_completion_required? ? edit_profile_path : root_path
+    expect(response).to redirect_to(destination)
     person
   end
 

@@ -1,0 +1,16 @@
+<% maximum = rows.map { |row| row[:count] }.max.to_i %>
+<% if rows.empty? %>
+  <p class="report-empty">No attendance to display yet.</p>
+<% else %>
+  <ol class="report-bars" aria-label="<%= label %>" tabindex="0">
+    <% rows.each do |row| %>
+      <li class="report-bar-row" title="<%= row[:label] %>: <%= row[:count] %> <%= unit %><%= " (#{report_percentage(row[:percentage])})" if row.key?(:percentage) %>">
+        <div class="report-bar-heading">
+          <span><% if row[:path] %><%= link_to row[:label], row[:path] %><% else %><%= row[:label] %><% end %></span>
+          <span class="report-bar-value"><strong><%= number_with_delimiter(row[:count]) %></strong><% if row.key?(:percentage) %> <span class="muted">· <%= report_percentage(row[:percentage]) %></span><% end %></span>
+        </div>
+        <div class="report-bar-track" aria-hidden="true"><span style="width: <%= maximum.zero? ? 0 : row[:count].fdiv(maximum) * 100 %>%"></span></div>
+      </li>
+    <% end %>
+  </ol>
+<% end %>

@@ -1,0 +1,51 @@
+<% content_for :title, "#{report_event_name(@event)} Summary | AIChE Attendance" %>
+<% content_for :head do %><meta name="turbo-cache-control" content="no-cache"><% end %>
+<div class="analytics-page">
+  <%= link_to "← Back to analytics", analytics_path(@back_filters || {}) %>
+  <div class="page-heading heading-with-action">
+    <div><p class="eyebrow">Individual event summary</p><h1><%= report_event_name(@event) %></h1><p><%= render "events/status", event: @event %> <span class="report-event-type"><%= @event.event_type.name %></span></p></div>
+    <%= link_to "Manage event & attendance", event_path(@event), class: "button button-secondary" %>
+  </div>
+  <% if @event.status == "canceled" %><p class="flash flash-alert">This event is canceled. Its recorded attendance is shown here for reference and excluded from the analytics dashboard.</p><% end %>
+  <% unless @event.date %><p class="empty-state">This event has no date and is excluded from the dashboard's date filters.</p><% end %>
+  <section class="card report-event-details" aria-label="Event information">
+    <dl><div><dt>Event date</dt><dd><%= report_date(@event.date) %></dd></div><div><dt>Location</dt><dd><%= @event.location.presence || "Not provided" %></dd></div><div><dt>Event type</dt><dd><%= @event.event_type.name %></dd></div></dl>
+    <%= simple_format(@event.description.presence || "No description provided.") %>
+  </section>
+  <div class="report-stats report-stats-pair section-space">
+    <section class="card report-stat report-stat-primary"><h2>Total attendees</h2><p class="report-stat-number" id="event-attendee-total"><%= number_with_delimiter(@report.unique_attendees) %></p><p>Each person counted once for this event</p></section>
+    <section class="card report-stat"><h2>Officers attending</h2><p class="report-stat-number" id="event-officer-total"><%= @roster.officers.size %></p><p>Includes Officers and Presidents</p></section>
+  </div>
+  <% if @report.unique_attendees.zero? %><p class="empty-state section-space">No one has checked in to this event yet. Attendance and demographic totals will appear as check-ins are recorded.</p><% end %>
+  <%= render "demographics", report: @report %>
+  <section class="card section-space" aria-labelledby="officers-heading">
+    <h2 id="officers-heading">Officers who attended</h2>
+    <% if @roster.officers.any? %>
+      <ul class="report-officers"><% @roster.officers.each do |member| %><li><%= link_to member.full_name.presence || member.email, member_path(member) %><span class="muted"><%= member.role.name.humanize %></span></li><% end %></ul>
+    <% else %><p class="muted">No Officers or Presidents have recorded attendance for this event.</p><% end %>
+  </section>
+  <section class="card section-space" aria-labelledby="attendees-heading">
+    <div class="heading-with-action"><div><p class="eyebrow">People behind the numbers</p><h2 id="attendees-heading">Attendee list</h2></div><%= link_to "Export attendees (CSV)", event_summary_path(@event, @roster.filters.merge(format: :csv, dashboard: @back_filters)), class: "button button-secondary", data: { turbo: false } %></div>
+    <p class="muted">Search and filters below affect this list and its CSV export. Summary totals and charts always describe the whole event.</p>
+    <%= form_with url: event_summary_path(@event), method: :get, class: "report-roster-filters" do |form| %>
+      <% (@back_filters || {}).each do |key, value| %><%= hidden_field_tag "dashboard[#{key}]", value %><% end %>
+      <div class="report-filter-grid">
+        <div class="field"><%= form.label :attendee_search, "Search name or email" %><%= form.search_field :attendee_search, value: @roster.filters["attendee_search"], maxlength: 200 %></div>
+        <% [ :classification, :major ].each do |field| %>
+          <div class="field"><%= form.label field %><%= form.select field, @report.breakdown(field).map { |row| row[:label] }, include_blank: "All #{field == :major ? 'majors' : 'classifications'}", selected: @roster.filters[field.to_s] %></div>
+        <% end %>
+        <div class="field"><%= form.label :role, "Role" %><%= form.select :role, @roster.roles.map { |role| [ role.humanize, role ] }, include_blank: "All roles", selected: @roster.filters["role"] %></div>
+        <div class="field"><%= form.label :sort, "Sort by" %><%= form.select :sort, EventAttendeeList::SORTS.map { |key, label| [ label, key ] }, selected: @roster.filters["sort"] %></div>
+      </div>
+      <div class="actions"><%= form.submit "Update attendee list", class: "button" %><%= link_to "Clear attendee filters", event_summary_path(@event, dashboard: @back_filters) %></div>
+    <% end %>
+    <% if @roster.members.any? %>
+      <div class="table-scroll" role="region" aria-label="Event attendees" tabindex="0">
+        <table class="report-table" id="event-attendees"><caption>Showing <%= @roster.members.size %> of <%= @report.unique_attendees %> attendees</caption>
+          <thead><tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Classification</th><th scope="col">Major</th><th scope="col">Role</th><th scope="col">Checked in (UTC)</th></tr></thead>
+          <tbody><% @roster.members.each do |member| %><tr><th scope="row"><%= link_to member.full_name.presence || member.email, member_path(member) %></th><td><%= member.email %></td><td><%= AttendanceReport.demographic_label(member.classification) %></td><td><%= AttendanceReport.demographic_label(member.major) %></td><td><%= member.role.name.humanize %></td><td><%= @check_in_times[member.id]&.utc&.strftime("%b %-d, %Y · %H:%M") || "Not provided" %></td></tr><% end %></tbody>
+        </table>
+      </div>
+    <% else %><p class="report-empty">No attendees match this view. Clear the attendee filters to see everyone who checked in.</p><% end %>
+  </section>
+</div>

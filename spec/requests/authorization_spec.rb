@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe "Stored role authorization", type: :request do
   include_context "sample records"
 
-  it "keeps home and event pages public without exposing attendance or officer controls" do
+  it "[A5T-4][Rainy day] keeps home and event pages public without exposing attendance or officer controls" do
     event.attendances.create!(member: member)
     [ root_path, events_path, event_path(event) ].each do |path|
       get path
@@ -22,7 +22,7 @@ RSpec.describe "Stored role authorization", type: :request do
     expect(response).to redirect_to(root_path)
   end
 
-  it "requires login before accepting a check-in" do
+  it "[A5T-26][Rainy day] requires login before accepting a check-in" do
     expect do
       post event_attendances_path(event), params: { email: member.email }
     end.not_to change(Attendance, :count)
@@ -164,7 +164,7 @@ RSpec.describe "Stored role authorization", type: :request do
       expect(response).to redirect_to(root_path)
     end
 
-    it "does not reveal attendee information on event details" do
+    it "[A5T-4][Rainy day] does not reveal attendee information on event details" do
       event.attendances.create!(member: member)
       get event_path(event)
 
@@ -191,7 +191,7 @@ RSpec.describe "Stored role authorization", type: :request do
       end
     end
 
-    it "can see who attended an event and when they checked in" do
+    it "[A5T-4][Sunny day] can see who attended an event and when they checked in" do
       event.attendances.create!(member: member)
       get event_path(event)
 

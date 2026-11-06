@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_08_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_30_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -34,6 +34,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_08_000000) do
   end
 
   create_table "events", force: :cascade do |t|
+    t.string "check_in_code", limit: 32
     t.datetime "created_at", null: false
     t.date "date"
     t.text "description"
@@ -42,8 +43,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_08_000000) do
     t.string "name"
     t.string "status", default: "open", null: false
     t.datetime "updated_at", null: false
+    t.index ["check_in_code"], name: "index_events_on_check_in_code", unique: true
     t.index ["event_type_id"], name: "index_events_on_event_type_id"
-    t.check_constraint "status::text = ANY (ARRAY['open'::character varying::text, 'rescheduled'::character varying::text, 'canceled'::character varying::text, 'finished'::character varying::text])", name: "events_status_allowed"
+    t.check_constraint "check_in_code IS NULL OR check_in_code::text ~ '^[A-Z0-9-]{4,32}$'::text", name: "events_check_in_code_format"
+    t.check_constraint "status::text = ANY (ARRAY['open'::character varying, 'rescheduled'::character varying, 'canceled'::character varying, 'finished'::character varying]::text[])", name: "events_status_allowed"
   end
 
   create_table "members", force: :cascade do |t|
@@ -55,6 +58,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_08_000000) do
     t.string "google_uid"
     t.string "last_name"
     t.string "major"
+    t.boolean "profile_completion_required", default: false, null: false
     t.bigint "role_id", null: false
     t.datetime "updated_at", null: false
     t.index ["email"], name: "index_members_on_email", unique: true
@@ -71,6 +75,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_08_000000) do
     t.datetime "updated_at", null: false
     t.index "lower((name)::text)", name: "index_roles_on_lower_name", unique: true
     t.check_constraint "name::text = btrim(name::text) AND name::text <> ''::text", name: "roles_name_present_and_trimmed"
+  end
+
+  create_table "solid_cache_entries", force: :cascade do |t|
+    t.integer "byte_size", null: false
+    t.datetime "created_at", null: false
+    t.binary "key", null: false
+    t.bigint "key_hash", null: false
+    t.binary "value", null: false
+    t.index ["byte_size"], name: "index_solid_cache_entries_on_byte_size"
+    t.index ["key_hash", "byte_size"], name: "index_solid_cache_entries_on_key_hash_and_byte_size"
+    t.index ["key_hash"], name: "index_solid_cache_entries_on_key_hash", unique: true
   end
 
   add_foreign_key "attendances", "events"
