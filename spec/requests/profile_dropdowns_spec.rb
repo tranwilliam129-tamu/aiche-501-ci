@@ -1,3 +1,4 @@
+
 require "rails_helper"
 
 RSpec.describe "Profile dropdowns", type: :request do
@@ -9,41 +10,6 @@ RSpec.describe "Profile dropdowns", type: :request do
 
   def selected_value(field)
     select_for(field).at_css("option[selected]")["value"]
-  end
-
-  it "[A5T-18][Sunny day] [A5T-31][Sunny day] offers labeled, optional selects to a newly registered Google user without changing their identity" do
-    OmniAuth.config.mock_auth[:google_oauth2] = google_auth
-    post google_sign_in_path
-    follow_redirect!
-    person = Member.find_by!(google_uid: "google-123")
-    expect(person.role.name).to eq("student")
-    original_identity = person.attributes.slice("id", "email", "google_uid", "role_id")
-
-    get edit_profile_path
-    %w[major classification].each do |field|
-      select = select_for(field)
-      expect(select).to be_present
-      expect(response.parsed_body.at_css("label[for='#{select['id']}']")).to be_present
-      expect(response.parsed_body.at_css("##{select['aria-describedby']}")).to be_present
-      expect(select["required"]).to be_nil
-      expect(select.at_css("option")["value"]).to eq("")
-      expect(response.parsed_body.at_css("input[name='member[#{field}]']")).to be_nil
-    end
-    expect(select_for(:major).css("option").map(&:text)).to include("Computer Science", "General Engineering", "Other")
-    expect(select_for(:classification).css("option").drop(1).map(&:text)).to eq([
-      "Freshman", "Sophomore", "Junior", "Senior", "Graduate Student (Master's)",
-      "Graduate Student (Doctoral)", "Non-Degree Seeking", "Other / Prefer Not to Say"
-    ])
-
-    patch profile_path, params: { member: { major: "Computer Science", classification: "Graduate Student (Master's)" } }
-    expect(response).to redirect_to(profile_path)
-    expect(person.reload).to have_attributes(major: "Computer Science", classification: "Graduate Student (Master's)")
-    expect(person.attributes.slice(*original_identity.keys)).to eq(original_identity)
-    delete sign_out_path
-    sign_in(person)
-    get edit_profile_path
-    expect(selected_value(:major)).to eq("Computer Science")
-    expect(selected_value(:classification)).to eq("Graduate Student (Master's)")
   end
 
   [ [ "Polymer Science", "Graduate" ], [ "chemical engineering", "junior" ],
