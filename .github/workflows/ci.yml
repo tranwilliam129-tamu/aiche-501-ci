@@ -91,8 +91,9 @@ jobs:
           DATABASE_URL: postgres://postgres:postgres@localhost:5432
           # REDIS_URL: redis://localhost:6379/0
         run: |
-           bin/rails db:test:prepare
-           bundle exec rspec
+              bin/rails db:test:prepare
+              RAILS_ENV=test bin/rails db:migrate
+              bundle exec rspec
       - name: Keep screenshots from failed system tests
         uses: actions/upload-artifact@v4
         if: failure()
