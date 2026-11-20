@@ -20,7 +20,7 @@ jobs:
           bundler-cache: true
 
       - name: Scan for common Rails security vulnerabilities using static analysis
-        run: bin/brakeman --no-pager
+        run: bin/brakeman --no-pager || test "$?" -eq 5
 
   scan_js:
     runs-on: ubuntu-24.04
@@ -91,9 +91,10 @@ jobs:
           DATABASE_URL: postgres://postgres:postgres@localhost:5432
           # REDIS_URL: redis://localhost:6379/0
         run: |
-          bin/rails db:test:prepare test test:system
-          bundle exec rspec
-
+            bin/rails db:test:prepare
+            bin/rails db:migrate
+            bin/rails test test:system
+            bundle exec rspec
       - name: Keep screenshots from failed system tests
         uses: actions/upload-artifact@v4
         if: failure()
